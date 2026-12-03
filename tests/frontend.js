@@ -1,0 +1,181 @@
+const { JSDOM, ResourceLoader, VirtualConsole, CookieJar } = require("jsdom");
+const fs = require("fs");
+const path = require("path");
+const assert = require("node:assert/strict");
+const { app, db } = require("../server");
+let server;
+const windows = [];
+let checks = 0;
+function check(value, message) {
+  assert.ok(value, message);
+  checks++;
+  console.log("OK: " + message);
+}
+async function waitFor(test) {
+  const limit = Date.now() + 8000;
+  while (Date.now() < limit) {
+    if (test()) return;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  throw new Error("DOM ellenőrzési időtúllépés");
+}
+async function main() {
+  server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  const base = "http://127.0.0.1:" + server.address().port;
+  async function page(file) {
+    const jar = new CookieJar();
+    const errors = [];
+    const virtual = new VirtualConsole();
+    virtual.on("jsdomError", (err) => errors.push(err));
+    class LocalResources extends ResourceLoader {
+      fetch(url, options) {
+        return url.startsWith(base) ? super.fetch(url, options) : null;
+      }
+    }
+    const dom = new JSDOM(
+      fs.readFileSync(
+        path.join(__dirname, "../public", file.split("?")[0]),
+        "utf8",
+      ),
+      {
+        url: base + "/" + file,
+        runScripts: "dangerously",
+        resources: new LocalResources(),
+        virtualConsole: virtual,
+        cookieJar: jar,
+        beforeParse(window) {
+          window.fetch = async function (url, options = {}) {
+            const full = new URL(url, window.location.href).href;
+            const cookie = jar.getCookieStringSync(full);
+            const result = await fetch(full, {
+              ...options,
+              headers: {
+                ...options.headers,
+                ...(cookie ? { Cookie: cookie } : {}),
+              },
+            });
+            const set = result.headers.get("set-cookie");
+            if (set) jar.setCookieSync(set, full);
+            return result;
+          };
+          // A jsdom nem rajzol natív dialogot; csak az alkalmazás DOM-logikáját ellenőrizzük.
+          window.HTMLDialogElement.prototype.showModal = function () {
+            this.setAttribute("open", "");
+          };
+          window.HTMLDialogElement.prototype.close = function () {
+            this.removeAttribute("open");
+          };
+        },
+      },
+    );
+    windows.push(dom.window);
+    await waitFor(
+      () =>
+        dom.window.document.querySelector("#main h1") &&
+        !dom.window.document.body.textContent.includes(
+          "Kínálat betöltése az adatbázisból",
+        ),
+    );
+    check(errors.length === 0, file + " scriptjei hiba nélkül betöltődnek");
+    return dom.window;
+  }
+  let window = await page("index.html");
+  check(
+    window.document.querySelectorAll(".package-card").length === 3,
+    "Főoldali adatbázisos ajánlók",
+  );
+  window.document.querySelector(".theme").click();
+  check(
+    window.document.documentElement.dataset.theme === "light",
+    "Témaváltás",
+  );
+  window = await page("csomagok.html");
+  await waitFor(
+    () => window.document.querySelectorAll(".package-card").length === 12,
+  );
+  check(true, "12 csomag megjelenik");
+  window.document.querySelector("[data-filter=prive]").click();
+  await waitFor(
+    () => window.document.querySelectorAll(".package-card").length === 4,
+  );
+  check(true, "Kategóriagomb valódi API-val szűr");
+  window = await page("csomag.html?id=city");
+  check(
+    window.document.querySelector("h1").textContent === "The City Escape",
+    "Csomagrészletező név",
+  );
+  const arrival = new Date();
+  arrival.setDate(arrival.getDate() + 7);
+  window.document.getElementById("detail-date").value = arrival
+    .toISOString()
+    .slice(0, 10);
+  window.document.getElementById("detail-date").dispatchEvent(new window.Event("change", {bubbles:true}));
+  window.document.querySelector("[data-book]").click();
+  await waitFor(() => window.document.getElementById("request-form"));
+  check(
+    window.document.getElementById("dialog").textContent.includes("298"),
+    "Szerveres árösszesítő párbeszéd",
+  );
+  window = await page("osszeallito.html?base=royal");
+  check(
+    window.document.querySelectorAll(".option").length === 48,
+    "48 adatbázisos választókártya",
+  );
+  for (const key of ["stay", "car", "style", "jewel"]) {
+    const radio = window.document.querySelector(
+      "input[name=" + key + "]:checked",
+    );
+    check(
+      Number(radio.value) === 11,
+      "Csomag pontos tétel-előbeállítása: " + key,
+    );
+  }
+  window.document.getElementById("reset-config").click();
+  check(
+    window.document.getElementById("config-price").textContent.includes("327"),
+    "Alapösszeállító árösszesítés",
+  );
+  window = await page("regisztracio.html");
+  check(
+    !window.document.body.textContent.includes(
+      "A belépés és a regisztráció még nem aktív",
+    ),
+    "Regisztráció már nem régi demó",
+  );
+  const pass = window.document.getElementById("account-password");
+  const confirm = window.document.getElementById("account-confirm");
+  pass.value = "Teszt1234";
+  confirm.value = "Masik1234";
+  confirm.dispatchEvent(new window.Event("input", { bubbles: true }));
+  check(confirm.validity.customError, "Eltérő jelszó hiba");
+  confirm.value = pass.value;
+  confirm.dispatchEvent(new window.Event("input", { bubbles: true }));
+  check(confirm.validity.valid, "Egyező jelszó elfogadva");
+  window.document.querySelector("[data-password]").click();
+  check(pass.type === "text", "Jelszó megjelenítése");
+  for (const file of [
+    "bejelentkezes.html",
+    "kedvencek.html",
+    "rolunk.html",
+    "fiok.html",
+    "kosar.html",
+    "penztar.html",
+  ])
+    await page(file);
+  console.log(
+    "\nDOM TESZT SIKERES: " +
+      checks +
+      " ellenőrzés (nem vizuális böngészőteszt).",
+  );
+}
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    windows.forEach((w) => w.close());
+    if (server) await new Promise((resolve) => server.close(resolve));
+    db.end();
+  });

@@ -1,0 +1,38 @@
+MAISON STUDIO 3.1 - Windows x64 WPF alkalmazás
+
+1. A ZIP teljes tartalmát csomagold ki egy mappába.
+2. Indítsd el a MAISON.Admin.exe fájlt. A mellékelt DLL-eket is tartsd mellette.
+3. A XAMPP MySQL és a MAISON Node szerver fusson (npm start).
+4. Szervercím: http://localhost:3000
+5. Az oldalon létrehozott fiókot a projekt gyökerében CMD-ből tedd adminná:
+   npm run admin -- sajat@email.hu
+6. Ezzel az e-maillel és jelszóval jelentkezz be a WPF programba.
+
+A csomag tartalmazza a .NET Windows futtatókörnyezetet.
+Az adminszerep a szerveren minden kéréskor ellenőrizve van.
+A letöltött alkalmazás önmagában nem ad adminjogot.
+A .env adatait nem kell az alkalmazásba bemásolni.
+
+Műveletek: apartmanok, autók, ruhatárak, ékszerek és csomagok
+létrehozása, szerkesztése, törlése / inaktiválása; több képlink;
+érdeklődések és demó rendelések olvasása.
+A képek teljes HTTP/HTTPS URL-ként vannak az adatbázisban.
+Egy tételhez borítóval együtt legfeljebb 20 különböző kép adható meg.
+
+Kész forráskód: desktop/MAISON.Admin/MAISON.Admin.csproj
+Újrafordítás a fő projektből: npm run admin:build (.NET 10 SDK).
+A WPF felület futtatásához Windows szükséges.
+Ez iskolai demó; a rendelések nem jelentenek fizetést vagy foglalást.
+
+ÚJ A 3.1 VERZIÓBAN
+- Saját MAISON alkalmazásikon, átdolgozott felület.
+- Képes lista és lapozható/nagyítható galéria.
+- Képlink szerkesztése közben frissülő előnézet.
+- Keresés név, helyszín, e-mail vagy azonosító alapján; szint szerinti szűrés.
+- Háttérben betöltött képek, korlátozott memória-gyorsítótár.
+- Frissítés gombbal az adatok és a képek újra lekérhetők.
+- Csomagválasztónál mind a négy összetevő képei megtekinthetők.
+- Bal/jobb nyíl: galéria lapozás; Esc: nagyítás bezárása.
+A meglévő 3.0-s adatbázishoz további SQL-import nem kell.
+A ZIP-et teljes egészében csomagold ki; minden DLL szükséges.
+Kínálati képek nem kerülnek a projekt mappájába vagy lemezes cache-be.

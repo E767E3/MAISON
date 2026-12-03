@@ -1,0 +1,96 @@
+<Window x:Class="Maison.Admin.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Maison.Admin" Title="MAISON · Studio" Icon="Assets/maison.ico" Width="1440" Height="940" MinWidth="1120" MinHeight="720" Background="#F4F4ED" Foreground="#23362B" FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen" Closing="Window_Closing">
+ <Window.Resources>
+  <Style x:Key="RecordItem" TargetType="ListBoxItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,0,10"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border x:Name="Frame" CornerRadius="11" Background="White" BorderBrush="#E4E7DD" BorderThickness="1" Padding="13"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#FAFAF5"/><Setter TargetName="Frame" Property="BorderBrush" Value="#B5C2AC"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Frame" Property="Background" Value="#F5F0E4"/><Setter TargetName="Frame" Property="BorderBrush" Value="#BAA06F"/></Trigger><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#6E7D59"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="ThumbItem" TargetType="ListBoxItem">
+   <Setter Property="Padding" Value="3"/><Setter Property="Margin" Value="0,0,6,0"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="Frame" BorderBrush="Transparent" BorderThickness="2" CornerRadius="8" Padding="2"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#B99D69"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid x:Name="LoginPanel" Margin="35">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Background="#14241B" CornerRadius="22" Margin="0,0,34,0" Padding="55">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel><TextBlock Text="M A I S O N" FontFamily="Georgia" FontSize="29" Foreground="#E5D4B5"/><TextBlock Text="C U R A T E D   L I V I N G" FontSize="9" Foreground="#9AAE97" Margin="3,12,0,0"/></StackPanel>
+     <StackPanel Grid.Row="1" VerticalAlignment="Center"><Image Source="Assets/maison.png" Width="104" Height="104" HorizontalAlignment="Left" Margin="0,0,0,34"/><TextBlock Text="Minden részlet.&#10;A helyén." FontFamily="Georgia" FontSize="49" Foreground="#F3EFE5" LineHeight="60"/><TextBlock Text="A kivételes élmények a gondosan&#10;összeválogatott részletekkel kezdődnek." FontSize="14" Foreground="#AEBDA9" LineHeight="25" Margin="0,26,0,0"/></StackPanel>
+     <TextBlock Grid.Row="2" Text="MAISON STUDIO  /  ADMINISZTRÁCIÓ" FontSize="10" Foreground="#9AAE97"/>
+    </Grid>
+   </Border>
+   <StackPanel Grid.Column="1" MaxWidth="370" VerticalAlignment="Center">
+    <TextBlock Text="A SZEMÉLYES MUNKATERED" FontSize="10" Foreground="{StaticResource Gold}" FontWeight="SemiBold" Margin="0,0,0,18"/>
+    <TextBlock Text="Jó újra itt látni." FontFamily="Georgia" FontSize="37" Margin="0,0,0,18"/>
+    <TextBlock Text="Jelentkezz be az admin fiókoddal, és alakítsd a MAISON világát." Foreground="{StaticResource Muted}" LineHeight="23" Margin="0,0,0,30"/>
+    <TextBlock Text="Szerver címe" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ServerUrl" Text="http://localhost:3000"/>
+    <TextBlock Text="E-mail-cím" Style="{StaticResource FieldLabel}"/><TextBox x:Name="Email"/>
+    <TextBlock Text="Jelszó" Style="{StaticResource FieldLabel}"/><PasswordBox x:Name="Password" KeyDown="Password_KeyDown"/>
+    <Button x:Name="LoginButton" Content="Belépés a MAISON Studióba  →" Click="Login_Click" HorizontalContentAlignment="Center" Padding="18,15"/>
+    <TextBlock Text="Az oldalon regisztrált, CMD-ben adminná tett fiókoddal léphetsz be. A helyi MAISON szerver és a XAMPP MySQL legyen elindítva." Foreground="{StaticResource Muted}" FontSize="11" LineHeight="20" Margin="0,24,0,0"/>
+   </StackPanel>
+  </Grid>
+  <Grid x:Name="Workspace" Visibility="Collapsed">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="215"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Border Background="#14241B" Padding="22,30,18,24">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel><Image Source="Assets/maison.png" Width="43" Height="43" HorizontalAlignment="Left" Margin="5,0,0,16"/><TextBlock Text="M A I S O N" FontFamily="Georgia" FontSize="23" Foreground="#E1D2B9"/><TextBlock Text="STUDIO / ADMIN" FontSize="9" Foreground="#859A85" Margin="2,11,0,36"/></StackPanel>
+     <StackPanel x:Name="Sidebar" Grid.Row="1">
+      <TextBlock Text="KOLLEKCIÓ" Foreground="#84977D" FontSize="9" Margin="13,0,0,12"/>
+      <Button Content="⌂    Apartmanok" Style="{StaticResource SidebarActive}" Tag="ingatlanok" Click="Category_Click"/>
+      <Button Content="◇    Autók" Style="{StaticResource SidebarButton}" Tag="autok" Click="Category_Click"/>
+      <Button Content="♧    Ruhatár" Style="{StaticResource SidebarButton}" Tag="ruhak" Click="Category_Click"/>
+      <Button Content="♢    Ékszerek" Style="{StaticResource SidebarButton}" Tag="ekszerek" Click="Category_Click"/>
+      <Button Content="▦    Élménycsomagok" Style="{StaticResource SidebarButton}" Tag="csomagok" Click="Category_Click"/>
+      <TextBlock Text="KAPCSOLATOK" Foreground="#84977D" FontSize="9" Margin="13,32,0,12"/>
+      <Button Content="✉    Érdeklődések" Style="{StaticResource SidebarButton}" Tag="erdeklodesek" Click="Category_Click"/>
+      <Button Content="≡    Demó rendelések" Style="{StaticResource SidebarButton}" Tag="demo-rendelesek" Click="Category_Click"/>
+     </StackPanel>
+     <StackPanel Grid.Row="2"><Border Background="#263829" CornerRadius="10" Padding="15"><StackPanel><TextBlock Text="Minden kép egy helyen." Foreground="#D9C6A0" FontFamily="Georgia" FontSize="16"/><TextBlock Text="Képlinkek az adatbázisból. Előnézet és galéria közvetlenül itt." Foreground="#9BAB95" FontSize="11" LineHeight="19" Margin="0,9,0,0"/></StackPanel></Border><TextBlock Text="MAISON STUDIO  3.1" Foreground="#74866F" FontSize="9" Margin="8,22,0,0"/></StackPanel>
+    </Grid>
+   </Border>
+   <Grid Grid.Column="1" Margin="30,22,30,20">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,24">
+     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right"><Border Background="#E4E9DE" CornerRadius="18" Width="35" Height="35" Margin="0,0,10,0"><TextBlock x:Name="UserInitials" Text="A" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/></Border><StackPanel VerticalAlignment="Center" Margin="0,0,16,0"><TextBlock x:Name="UserName" Text="Adminisztrátor" FontSize="11" FontWeight="SemiBold"/><TextBlock Text="ADMINISZTRÁTOR" FontSize="8" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/></StackPanel><Button x:Name="LogoutButton" Content="Kilépés" Click="Logout_Click" Style="{StaticResource OutlineButton}" Padding="13,9"/></StackPanel>
+     <StackPanel VerticalAlignment="Center"><TextBlock Text="A MAISON VILÁGA, A TE KEZEDBEN." FontSize="9" Foreground="{StaticResource Muted}"/><TextBlock Text="Kínálat és személyes élmények" FontSize="11" Margin="0,5,0,0"/></StackPanel>
+    </DockPanel>
+    <DockPanel Grid.Row="1" Margin="0,0,0,22">
+     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="RefreshButton" Content="↻  Frissítés" Style="{StaticResource OutlineButton}" Click="Refresh_Click" Margin="0,0,10,0"/><Button x:Name="NewButton" Content="＋ Új tétel" Click="New_Click"/></StackPanel>
+     <StackPanel><TextBlock Text="KOLLEKCIÓ / ÁTTEKINTÉS" FontSize="9" Foreground="{StaticResource Gold}" FontWeight="SemiBold"/><TextBlock x:Name="CategoryTitle" Text="Apartmanok" FontFamily="Georgia" FontSize="35" Margin="0,10,0,9"/><TextBlock x:Name="RecordCount" Foreground="{StaticResource Muted}" FontSize="11" Text="A válogatott kínálatod."/></StackPanel>
+    </DockPanel>
+    <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="270"/><ColumnDefinition Width="20"/><ColumnDefinition Width="395" MinWidth="340"/></Grid.ColumnDefinitions>
+     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+      <Grid Margin="0,0,0,14"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions><TextBox x:Name="SearchBox" Margin="0,0,10,0" Padding="13,12" TextChanged="Filter_Changed" ToolTip="Keresés név, helyszín, e-mail vagy azonosító alapján"/><TextBlock Text="Keresés a kollekcióban…" Margin="14,0,150,0" Foreground="#8C9488" IsHitTestVisible="False" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text,ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><ComboBox x:Name="TierFilter" Grid.Column="1" Margin="0" SelectionChanged="Filter_Changed" SelectedIndex="0"><ComboBoxItem Content="Minden szint" Tag="all"/><ComboBoxItem Content="Essential" Tag="essential"/><ComboBoxItem Content="Signature" Tag="signature"/><ComboBoxItem Content="Privé" Tag="prive"/></ComboBox></Grid>
+      <Grid Grid.Row="1"><TextBlock x:Name="EmptyList" Visibility="Collapsed" Text="Nincs találat. Próbálj más keresést, vagy hozz létre egy új tételt." Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="240" TextAlignment="Center" LineHeight="23"/>
+       <ListBox x:Name="Records" Background="Transparent" BorderThickness="0" Padding="0,0,5,0" ItemContainerStyle="{StaticResource RecordItem}" SelectionChanged="Records_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+        <ListBox.ItemTemplate><DataTemplate><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <Border Background="#E9EDE3" CornerRadius="7" Width="84" Height="72" ClipToBounds="True"><Grid><TextBlock Text="M" FontFamily="Georgia" FontSize="29" Foreground="#C3C9B6" HorizontalAlignment="Center" VerticalAlignment="Center"/><local:RemoteImage Url="{Binding ImageUrl}" DecodeWidth="200" Stretch="UniformToFill"/></Grid></Border>
+         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0"><TextBlock Text="{Binding Name}" FontFamily="Georgia" FontSize="19" Foreground="#23362B" TextTrimming="CharacterEllipsis" MaxHeight="52"/><TextBlock Text="{Binding Subtitle}" Foreground="#7C8477" FontSize="10" Margin="0,7,0,6" TextTrimming="CharacterEllipsis" MaxHeight="29"/><TextBlock Text="{Binding TierLabel}" Foreground="#8C7447" FontSize="9" FontWeight="SemiBold"/></StackPanel>
+         <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"><TextBlock Text="{Binding PriceLabel}" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="{Binding StateLabel}" FontSize="9" Foreground="#7F8874" HorizontalAlignment="Right" Margin="0,9,0,0"/></StackPanel>
+        </Grid></DataTemplate></ListBox.ItemTemplate>
+       </ListBox>
+      </Grid>
+     </Grid>
+     <Border Grid.Column="2" Style="{StaticResource Card}"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel Margin="22,20,22,17"><TextBlock x:Name="EditorMode" Text="SZERKESZTŐ" FontSize="9" Foreground="{StaticResource Gold}"/><TextBlock x:Name="EditorTitle" Text="Új tétel" FontFamily="Georgia" FontSize="24" Margin="0,8,0,0"/></StackPanel>
+      <ScrollViewer x:Name="EditorScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="22,0,18,0"><StackPanel>
+       <StackPanel x:Name="GalleryPanel" Margin="0,0,0,22">
+        <Border Background="#EDF0E8" CornerRadius="10" Height="195" ClipToBounds="True"><Grid><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"><TextBlock Text="M" FontFamily="Georgia" FontSize="40" HorizontalAlignment="Center" Foreground="#C3C9B6"/><TextBlock Text="{Binding StatusText,ElementName=PreviewImage}" FontSize="10" Foreground="#7F8874" Margin="0,12,0,0"/></StackPanel><local:RemoteImage x:Name="PreviewImage" DecodeWidth="800" Stretch="UniformToFill"/><Button x:Name="OpenGalleryButton" Content="⛶  Nagyítás" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10" Padding="12,8" Click="OpenGallery_Click" Background="#F5F1E6"/></Grid></Border>
+        <Grid Margin="0,10,0,9"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="GalleryCaption" Text="Még nincs megadott kép" Foreground="{StaticResource Muted}" FontSize="10" VerticalAlignment="Center"/><StackPanel Grid.Column="1" Orientation="Horizontal"><Button x:Name="PrevImageButton" Content="‹" Padding="12,4" Style="{StaticResource OutlineButton}" Click="PreviousImage_Click" Margin="0,0,5,0" ToolTip="Előző kép"/><Button x:Name="NextImageButton" Content="›" Padding="12,4" Style="{StaticResource OutlineButton}" Click="NextImage_Click" ToolTip="Következő kép"/></StackPanel></Grid>
+        <ListBox x:Name="GalleryThumbs" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" AutomationProperties.Name="Képgaléria" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource ThumbItem}" SelectionChanged="GalleryThumbs_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled" MaxHeight="87"><ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel><ListBox.ItemTemplate><DataTemplate><Border Background="#EDF0E8" Width="62" Height="48" CornerRadius="5"><local:RemoteImage Url="{Binding}" DecodeWidth="150" Stretch="UniformToFill"/></Border></DataTemplate></ListBox.ItemTemplate></ListBox>
+       </StackPanel>
+       <StackPanel x:Name="Editor"/>
+      </StackPanel></ScrollViewer>
+      <Border Grid.Row="2" BorderBrush="#E2E5DB" BorderThickness="0,1,0,0" Padding="18,15"><DockPanel x:Name="EditActions"><Button x:Name="DeleteButton" Content="Törlés" Style="{StaticResource DangerButton}" Click="Delete_Click" Margin="0,0,10,0"/><Button x:Name="SaveButton" Content="Változtatások mentése" HorizontalContentAlignment="Center" Click="Save_Click"/></DockPanel></Border>
+     </Grid></Border>
+    </Grid>
+   </Grid>
+  </Grid>
+  <Border Grid.Row="1" BorderBrush="#DDE3D7" BorderThickness="0,1,0,0" Background="#ECEFE6" Padding="22,10"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="CancelButton" Visibility="Collapsed" Content="Megszakítás" Padding="10,3" Style="{StaticResource OutlineButton}" Click="Cancel_Click" Margin="0,0,12,0"/><TextBlock x:Name="CacheInfo" FontSize="10" Foreground="#808A79" VerticalAlignment="Center"/></StackPanel><StackPanel Orientation="Horizontal"><ProgressBar x:Name="BusyIndicator" Visibility="Collapsed" Width="50" Height="3" IsIndeterminate="True" Foreground="#B99D69" Margin="0,0,12,0"/><TextBlock x:Name="Status" Text="Készen áll. Jelentkezz be a folytatáshoz." Foreground="#617057" FontSize="11" VerticalAlignment="Center" MaxWidth="650"/></StackPanel></DockPanel></Border>
+ </Grid>
+</Window>

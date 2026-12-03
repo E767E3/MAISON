@@ -1,0 +1,56 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "Z:\\MAISON\\MAISON_Admin_Windows\\MAISON_WPF_forraskod\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{E836E6E0-5884-4ABB-884F-D8D4BB8CB903}|MAISON.Admin\\MAISON.Admin.csproj|z:\\maison\\maison_admin_windows\\maison_wpf_forraskod\\maison.admin\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{E836E6E0-5884-4ABB-884F-D8D4BB8CB903}|MAISON.Admin\\MAISON.Admin.csproj|solutionrelative:maison.admin\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E836E6E0-5884-4ABB-884F-D8D4BB8CB903}|MAISON.Admin\\MAISON.Admin.csproj|z:\\maison\\maison_admin_windows\\maison_wpf_forraskod\\maison.admin\\imageviewerwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{E836E6E0-5884-4ABB-884F-D8D4BB8CB903}|MAISON.Admin\\MAISON.Admin.csproj|solutionrelative:maison.admin\\imageviewerwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ImageViewerWindow.xaml",
+              "DocumentMoniker": "Z:\\MAISON\\MAISON_Admin_Windows\\MAISON_WPF_forraskod\\MAISON.Admin\\ImageViewerWindow.xaml",
+              "RelativeDocumentMoniker": "MAISON.Admin\\ImageViewerWindow.xaml",
+              "ToolTip": "Z:\\MAISON\\MAISON_Admin_Windows\\MAISON_WPF_forraskod\\MAISON.Admin\\ImageViewerWindow.xaml",
+              "RelativeToolTip": "MAISON.Admin\\ImageViewerWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-12-03T11:09:40.772Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MainWindow.xaml",
+              "DocumentMoniker": "Z:\\MAISON\\MAISON_Admin_Windows\\MAISON_WPF_forraskod\\MAISON.Admin\\MainWindow.xaml",
+              "RelativeDocumentMoniker": "MAISON.Admin\\MainWindow.xaml",
+              "ToolTip": "Z:\\MAISON\\MAISON_Admin_Windows\\MAISON_WPF_forraskod\\MAISON.Admin\\MainWindow.xaml",
+              "RelativeToolTip": "MAISON.Admin\\MainWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-12-03T10:42:08.914Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

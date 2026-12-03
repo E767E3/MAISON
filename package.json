@@ -1,0 +1,40 @@
+{
+  "name": "maison-mysql",
+  "version": "3.1.0",
+  "description": "MAISON - Express, dotenv, XAMPP MySQL és public frontend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:import": "node scripts/import-db.js",
+    "admin": "node scripts/make-admin.js",
+    "test": "node --test tests/*.test.js",
+    "test:integration": "node tests/integration.js",
+    "test:frontend": "node tests/frontend.js",
+    "db:migrate-links": "node scripts/migrate-image-links.js",
+    "test:admin": "node tests/commerce-integration.js",
+    "db:migrate-gallery": "node scripts/migrate-gallery.js",
+    "test:gallery": "node tests/gallery.js",
+    "db:migrate-v3": "node scripts/migrate-v3.js",
+    "admin:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-admin.ps1",
+    "test:commerce": "node tests/commerce-integration.js",
+    "password": "node scripts/reset-password.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "mysql2": "^3.24.6"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

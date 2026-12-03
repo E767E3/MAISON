@@ -1,0 +1,23 @@
+-- MAISON 2.2: többképes galéria. Meglévő adatokat és borítókat megőriz.
+USE maison_projekt;
+SET NAMES utf8mb4;
+SET @gallery_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'ingatlanok' AND column_name = 'kepek_json') = 0, 'ALTER TABLE ingatlanok ADD COLUMN kepek_json LONGTEXT NULL', 'SELECT 1');
+PREPARE gallery_stmt FROM @gallery_sql;
+EXECUTE gallery_stmt;
+DEALLOCATE PREPARE gallery_stmt;
+UPDATE ingatlanok SET kepek_json = JSON_ARRAY(kep) WHERE kepek_json IS NULL;
+SET @gallery_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'autok' AND column_name = 'kepek_json') = 0, 'ALTER TABLE autok ADD COLUMN kepek_json LONGTEXT NULL', 'SELECT 1');
+PREPARE gallery_stmt FROM @gallery_sql;
+EXECUTE gallery_stmt;
+DEALLOCATE PREPARE gallery_stmt;
+UPDATE autok SET kepek_json = JSON_ARRAY(kep) WHERE kepek_json IS NULL;
+SET @gallery_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'ruhak' AND column_name = 'kepek_json') = 0, 'ALTER TABLE ruhak ADD COLUMN kepek_json LONGTEXT NULL', 'SELECT 1');
+PREPARE gallery_stmt FROM @gallery_sql;
+EXECUTE gallery_stmt;
+DEALLOCATE PREPARE gallery_stmt;
+UPDATE ruhak SET kepek_json = JSON_ARRAY(kep) WHERE kepek_json IS NULL;
+SET @gallery_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'ekszerek' AND column_name = 'kepek_json') = 0, 'ALTER TABLE ekszerek ADD COLUMN kepek_json LONGTEXT NULL', 'SELECT 1');
+PREPARE gallery_stmt FROM @gallery_sql;
+EXECUTE gallery_stmt;
+DEALLOCATE PREPARE gallery_stmt;
+UPDATE ekszerek SET kepek_json = JSON_ARRAY(kep) WHERE kepek_json IS NULL;
