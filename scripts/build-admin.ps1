@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $publishDir = Join-Path $projectRoot 'desktop/publish'
 $archive = Join-Path $projectRoot 'downloads/MAISON_Admin_Windows.zip'

@@ -1,38 +1,29 @@
-MAISON STUDIO 3.1 - Windows x64 WPF alkalmazás
+MAISON STUDIO 3.2 – Windows admin, MySql.Data
 
-1. A ZIP teljes tartalmát csomagold ki egy mappába.
-2. Indítsd el a MAISON.Admin.exe fájlt. A mellékelt DLL-eket is tartsd mellette.
-3. A XAMPP MySQL és a MAISON Node szerver fusson (npm start).
-4. Szervercím: http://localhost:3000
-5. Az oldalon létrehozott fiókot a projekt gyökerében CMD-ből tedd adminná:
-   npm run admin -- sajat@email.hu
-6. Ezzel az e-maillel és jelszóval jelentkezz be a WPF programba.
+1. A ZIP teljes tartalmát csomagold ki egy mappába. Indítsd el a XAMPP MySQL-t.
+2. Másold a db.env.example fájlt db.env néven a MAISON.Admin.exe mellé.
+3. Állítsd be a saját helyi MySQL adatokat (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME).
+4. A phpMyAdminban az adatbázis legyen frissítve a maison_3_2_migracio.sql fájllal.
+5. Indítsd el a MAISON.Admin.exe programot, majd lépj be a MAISON adminfiókoddal.
+   A belépőoldalon a db.env teljes elérési útja módosítható.
 
-A csomag tartalmazza a .NET Windows futtatókörnyezetet.
-Az adminszerep a szerveren minden kéréskor ellenőrizve van.
-A letöltött alkalmazás önmagában nem ad adminjogot.
-A .env adatait nem kell az alkalmazásba bemásolni.
+Ez a kiadás közvetlenül használja a MySql.Data NuGet-csomagot. A WPF adatkezeléséhez
+nem kell a Node szervert elindítani; a weboldalhoz és regisztrációhoz továbbra is kell.
+A helyi MySQL root jelszó NEM azonos a MAISON-fiók jelszavával.
 
-Műveletek: apartmanok, autók, ruhatárak, ékszerek és csomagok
-létrehozása, szerkesztése, törlése / inaktiválása; több képlink;
-érdeklődések és demó rendelések olvasása.
-A képek teljes HTTP/HTTPS URL-ként vannak az adatbázisban.
-Egy tételhez borítóval együtt legfeljebb 20 különböző kép adható meg.
+Adminjog: regisztráció a weboldalon, majd a projekt gyökerében:
+npm run admin -- sajat@email.hu
 
-Kész forráskód: desktop/MAISON.Admin/MAISON.Admin.csproj
-Újrafordítás a fő projektből: npm run admin:build (.NET 10 SDK).
-A WPF felület futtatásához Windows szükséges.
-Ez iskolai demó; a rendelések nem jelentenek fizetést vagy foglalást.
+Régi scrypt jelszónál előbb lépj be egyszer a weboldalon, vagy használd az
+npm run password -- sajat@email.hu parancsot a bcrypt-átálláshoz.
 
-ÚJ A 3.1 VERZIÓBAN
-- Saját MAISON alkalmazásikon, átdolgozott felület.
-- Képes lista és lapozható/nagyítható galéria.
-- Képlink szerkesztése közben frissülő előnézet.
-- Keresés név, helyszín, e-mail vagy azonosító alapján; szint szerinti szűrés.
-- Háttérben betöltött képek, korlátozott memória-gyorsítótár.
-- Frissítés gombbal az adatok és a képek újra lekérhetők.
-- Csomagválasztónál mind a négy összetevő képei megtekinthetők.
-- Bal/jobb nyíl: galéria lapozás; Esc: nagyítás bezárása.
-A meglévő 3.0-s adatbázishoz további SQL-import nem kell.
-A ZIP-et teljes egészében csomagold ki; minden DLL szükséges.
-Kínálati képek nem kerülnek a projekt mappájába vagy lemezes cache-be.
+A képek internetes linkekről töltődnek. Az alkalmazás memóriában gyorsítótárazza őket;
+a katalógusképekből nem készül helyi képmappa. Az SQL-ben kep és kepek_json mezők vannak.
+A ruhák/ékszerek férfi, női és uniszex címkéje, valamint a galériák itt is szerkeszthetők.
+
+A db.env saját helyi konfiguráció, ne töltsd fel GitHubra és ne add másnak.
+A program localhost/loopback adatbázishoz készült, a pénztár továbbra is demó.
+
+A teljes forrás a külön WPF-forráscsomagban és a teljes projekt desktop könyvtárában
+található. Visual Studio / .NET 10 SDK szükséges a forrás fordításához;
+a kész Windows-kiadás saját futtatókörnyezetet tartalmaz.

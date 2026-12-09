@@ -204,7 +204,7 @@ function custom() {
   ]
     .map(
       ([key, i, title]) =>
-        `<fieldset class="config-group"><legend>${icon(i)} ${title}</legend><div class="options">${CUSTOM[key].map((o, j) => `<div class="option-with-gallery"><label class="option"><input type="radio" name="${key}" value="${j}" ${config[key] === j ? "checked" : ""}><img src="${o.image}" alt="${o.name}" loading="lazy"><div><span class="option-check">${icon("check")}</span><h3>${o.name}</h3><p>${money(o.price)} <small>/ éj</small></p></div></label><button type="button" class="item-gallery-button" data-open-gallery="${key}" data-item-id="${o.id}">Képek megtekintése (${o.images.length})</button></div>`).join("")}</div></fieldset>`,
+        `<fieldset class="config-group"><legend>${icon(i)} ${title}</legend>${["style", "jewel"].includes(key) ? wardrobeFilters(key) : ""}<div class="options" data-collection="${key}">${CUSTOM[key].map((o, j) => `<div class="option-with-gallery" data-gender="${o.gender}" data-search="${o.name.toLocaleLowerCase('hu-HU')}"><label class="option"><input type="radio" name="${key}" value="${j}" ${config[key] === j ? "checked" : ""}><img src="${o.image}" alt="${o.name}" loading="lazy"><div><span class="option-check">${icon("check")}</span><h3>${o.name}</h3>${["style","jewel"].includes(key) ? `<small class="collection-label">${{ferfi:"FÉRFI",no:"NŐI",uniszex:"UNISZEX"}[o.gender]}</small>` : ""}<p>${money(o.price)} <small>/ éj</small></p></div></label><button type="button" class="item-gallery-button" data-open-gallery="${key}" data-item-id="${o.id}">Stílusgaléria (${o.images.length} fotó)</button></div>`).join("")}</div></fieldset>`,
     )
     .join(
       "",
@@ -286,12 +286,8 @@ function updateThemeLabel() {
   }
 }
 let toastTimer;
-function toast(s) {
-  $("#toast").textContent = s;
-  $("#toast").classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $("#toast").classList.remove("show"), 3200);
-}
+function toast(s) { showToast(s); }
+
 function modal(html) {
   const d = $("#dialog");
   d.innerHTML = `<button class="icon-btn dialog-close" aria-label="Bezárás">${icon("close")}</button>${html}`;

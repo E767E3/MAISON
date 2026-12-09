@@ -179,7 +179,7 @@ async function main() {
   }
   let view = await page("osszeallito.html");
   await waitFor(
-    () => view.window.document.querySelectorAll(".option").length === 52,
+    () => view.window.document.querySelectorAll(".option").length === 76,
   );
   check(
     view.errors.length === 0,

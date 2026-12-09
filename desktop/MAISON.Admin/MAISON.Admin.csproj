@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>MAISON.Admin</AssemblyName>
-    <Version>3.1.0</Version>
+    <Version>3.2.0</Version>
     <Title>MAISON Studio</Title>
     <Product>MAISON Studio</Product>
     <Company>MAISON</Company>
@@ -15,6 +15,9 @@
     <ApplicationIcon>Assets/maison.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MySql.Data" Version="9.5.0" />
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <None Update="db.env.example" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="Assets/maison.ico" />
     <Resource Include="Assets/maison.png" />
   </ItemGroup>

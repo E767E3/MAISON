@@ -1,0 +1,31 @@
+/* A tanórai komponensek MAISON színekkel és natív dialoggal. */
+[hidden] { display: none !important; }
+.loading-card { border: 1px solid var(--line); padding: 16px; background: var(--surface); }
+.skeleton { background: linear-gradient(90deg, var(--surface2), var(--line), var(--surface2)); background-size: 300% 100%; animation: maison-shimmer 1.5s linear infinite; }
+.loading-media { height: 240px; }.loading-title { width: 70%; height: 24px; margin: 20px 0; }.loading-line { width: 90%; height: 14px; margin-bottom: 12px; }
+@keyframes maison-shimmer { to { background-position: -150% 0; } }
+#toastContainer { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: grid; gap: 12px; max-width: min(390px, calc(100vw - 32px)); }
+.app-toast { display: flex; align-items: center; gap: 20px; padding: 18px 22px; background: var(--surface); color: var(--text); border: 1px solid var(--gold); box-shadow: 0 10px 35px #0004; }
+.app-toast span { flex: 1; }.app-toast button { color: var(--gold); border: 0; background: transparent; cursor: pointer; font-size: 24px; }
+.wardrobe-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 12px 0 24px; }
+.wardrobe-filters .fine-print { grid-column: 1 / -1; margin: 0; }
+.wardrobe-filters label, .guest-details label { display: grid; gap: 8px; font-size: 13px; }
+.wardrobe-filters input, .wardrobe-filters select, .guest-details select { width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--line); padding: 12px; }
+.guest-details { border: 1px solid var(--gold); padding: 16px; }.guest-details summary { font-weight: 600; }
+.guest-details div { display: grid; gap: 12px; }.option-with-gallery[data-gender] img { object-position: center 25%; }
+.options[data-collection="style"] { max-height: 680px; }
+.options[data-collection="style"] .option img { height: 260px; object-fit: contain; object-position: center; background: var(--surface2); }
+.collection-label { display: block; color: var(--gold); font-size: 11px; margin: 8px 0; letter-spacing: .05em; }
+.cart-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(460px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; padding: 28px; border: 0; border-left: 1px solid var(--gold); background: var(--bg); color: var(--text); }
+.cart-drawer::backdrop { background: #0008; }.cart-drawer header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.cart-drawer header button { font-size: 30px; border: 0; background: transparent; color: var(--text); cursor: pointer; }.cart-drawer footer { display: grid; gap: 12px; margin-top: 24px; }
+.drawer-item { padding: 20px 0; border-bottom: 1px solid var(--line); }.drawer-item h3 { font-size: 24px; }.drawer-item p { color: var(--muted); font-size: 13px; }.drawer-total { display: flex; justify-content: space-between; margin-top: 20px; }
+@media(max-width: 600px) {
+ .wardrobe-filters { grid-template-columns: 1fr; }
+ .config-group .options { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 580px; }
+ .config-group .option-with-gallery { min-width: 0; }
+ .config-group .option h3 { font-size: 20px; }
+ .config-group .option img { height: 190px; }
+ .item-gallery-button { padding: 12px 4px; font-size: 11px; }
+}
+@media(prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

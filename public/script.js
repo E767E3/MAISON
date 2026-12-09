@@ -116,6 +116,7 @@ function applyCatalog(data) {
       image: imageUrl(t.kep),
       images: t.kepek || [t.kep],
       tier: t.kategoria,
+      gender: t.nem || "uniszex",
       description: escapeHtml(t.leiras),
       capacity: Number(t.ferohely),
     });
@@ -156,8 +157,7 @@ function selectionBody(customMode, p) {
 }
 
 async function initApp() {
-  document.getElementById("main").innerHTML =
-    '<section class="container empty"><h1>Az élményed összeáll.</h1><p>Kínálat betöltése az adatbázisból…</p></section>';
+  document.getElementById("main").innerHTML = renderSkeletons();
   const result = await apiCall("/api/katalogus");
   if (!result.ok) {
     header();

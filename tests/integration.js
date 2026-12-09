@@ -55,17 +55,17 @@ async function main() {
   check(result.status === 200, "Katalógus API válaszol");
   const catalog = result.json.data;
   check(
-    catalog.csomagok.length === 12 && catalog.tetelek.length === 48,
-    "12 csomag és 48 bérlési tétel",
+    catalog.csomagok.length === 12 && catalog.tetelek.length === 72,
+    "12 csomag és 72 bérlési tétel",
   );
   check(
-    new Set(catalog.tetelek.map((t) => t.kep)).size === 48,
-    "48 különböző képútvonal",
+    new Set(catalog.tetelek.map((t) => t.kep)).size === 72,
+    "72 különböző képútvonal",
   );
   for(const item of catalog.tetelek){
     check(new URL(item.kep).protocol==='https:' && item.kep.length<=2048, 'MySQL teljes internetes képlink: '+item.tipus+' #'+item.id);
   }
-  check(new Set(catalog.tetelek.map(t=>t.kep)).size===48,'48 eltérő internetes képlink');
+  check(new Set(catalog.tetelek.map(t=>t.kep)).size===72,'72 eltérő internetes képlink');
   result = await call(
     "/api/csomagok/kereses?kategoria=signature&helyszin=ETYEK",
   );

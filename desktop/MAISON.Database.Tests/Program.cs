@@ -1,0 +1,43 @@
+using Maison.Admin;
+using MySql.Data.MySqlClient;
+using System.Net.Http;
+using System.Text.Json.Nodes;
+
+// Kizárólag erre a célra létrehozott tesztadatbázison futtasd.
+if (args.Length != 3) throw new Exception("Használat: <db.env> <teszt-admin-email> <teszt-admin-jelszó>");
+var connectionString = DatabaseSettings.Load(args[0]);
+using var database = new DatabaseClient(connectionString);
+var checks = 0;
+void Check(bool valid, string message) { if (!valid) throw new Exception(message); Console.WriteLine($"OK {++checks}: {message}"); }
+async Task Reject(Func<Task> action, string message) { try { await action(); } catch (InvalidOperationException) { Check(true,message); return; } throw new Exception("Elfogadott hibás művelet: " + message); }
+await Reject(async () => await database.CallAsync("api/kezelo/ruhak"), "Belépés nélküli olvasás tiltva");
+await Reject(async () => await database.CallAsync("api/bejelentkezes",HttpMethod.Post,new(){["email"]=args[1],["jelszo"]="hibas"}),"Hibás bcrypt jelszó elutasítva");
+var user=await database.CallAsync("api/bejelentkezes",HttpMethod.Post,new(){["email"]=args[1],["jelszo"]=args[2]});
+Check(user?["szerep"]?.ToString()=="admin" && user?["jelszo_hash"]==null,"Node bcrypt jelszóval közvetlen MySql.Data belépés");
+var rows=(JsonArray)(await database.CallAsync("api/kezelo/ruhak"))!;
+Check(rows.Count>=24,"Bővített ruhakínálat olvasható");
+Check(((JsonArray)(await database.CallAsync("api/kezelo/csomagok"))!).Count==12,"Kapcsolt csomaglista és képmezők olvashatók");
+int? created=null;
+var body=new JsonObject { ["nev"]="MySql.Data teszt ' idézőjel",["kategoria"]="signature",["ar"]=12345,["leiras"]="Őrült jó árvíztűrő tükörfúrógép",["kep"]="https://images.example.test/photo.jpg",["kepek"]=new JsonArray("https://images.example.test/photo.jpg","https://images.example.test/second.jpg"),["aktiv"]=1,["nem"]="no" };
+try {
+ var result=await database.CallAsync("api/kezelo/ruhak",HttpMethod.Post,body);created=result!["id"]!.GetValue<int>();
+ var row=await database.CallAsync("api/kezelo/ruhak/"+created);
+ Check(row?["nev"]?.ToString()==body["nev"]?.ToString(),"Paraméterezett beszúrás, idézőjel és magyar ékezetek");
+ Check(JsonNode.Parse(row!["kepek_json"]!.ToString())!.AsArray().Count==2,"Képlinkek JSON-ként ténylegesen az adatbázisban");
+ body["ar"]=23456;await database.CallAsync("api/kezelo/ruhak/"+created,HttpMethod.Put,body);
+ row=await database.CallAsync("api/kezelo/ruhak/"+created);Check(long.Parse(row!["ar"]!.ToString())==23456,"Közvetlen UPDATE működik");
+ body["nem"]="tiltott";await Reject(async()=>await database.CallAsync("api/kezelo/ruhak/"+created,HttpMethod.Put,body),"Hibás kollekció elutasítva");body["nem"]="no";
+ body["kep"]="file:///C:/test.jpg";await Reject(async()=>await database.CallAsync("api/kezelo/ruhak/"+created,HttpMethod.Put,body),"Helyi képútvonal elutasítva");
+ await Reject(async()=>await database.CallAsync("api/kezelo/felhasznalok"),"Nem engedélyezett SQL-tábla elutasítva");
+ await Reject(async()=>await database.CallAsync("api/kezelo/demo-rendelesek/1",HttpMethod.Delete),"Mentett rendelések nem törölhetők");
+ await Reject(async()=>await database.CallAsync("api/kezelo/ingatlanok/1",HttpMethod.Delete),"Idegen kulcs védi a csomag ingatlanát");
+} finally { if(created!=null) await database.CallAsync("api/kezelo/ruhak/"+created,HttpMethod.Delete); }
+using(var connection=new MySqlConnection(connectionString)) {
+ await connection.OpenAsync();
+ using var demote=new MySqlCommand("UPDATE felhasznalok SET szerep='ugyfel' WHERE id=@id",connection);demote.Parameters.AddWithValue("@id",user!["id"]!.GetValue<int>());await demote.ExecuteNonQueryAsync();
+ try { await Reject(async()=>await database.CallAsync("api/kezelo/ruhak"),"Visszavont adminjog következő kérésnél tilt"); }
+ finally { demote.CommandText="UPDATE felhasznalok SET szerep='admin' WHERE id=@id";await demote.ExecuteNonQueryAsync(); }
+}
+await database.CallAsync("api/kijelentkezes",HttpMethod.Post);
+await Reject(async()=>await database.CallAsync("api/kezelo/ruhak"),"Kijelentkezés lezárja a munkamenetet");
+Console.WriteLine($"MySql.Data: {checks} sikeres integrációs ellenőrzés.");

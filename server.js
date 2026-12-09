@@ -197,10 +197,10 @@ app.get("/api/katalogus", (req, res) => {
         packageSql + " WHERE " + activePackage + " ORDER BY c.id",
         (err, csomagok) => {
           if (err) return dbError(res, err);
-          const sql = `SELECT 'stay' AS tipus,id,nev,kategoria,ar,leiras,kep,kepek_json,helyszin,ferohely FROM ingatlanok WHERE aktiv=1
-        UNION ALL SELECT 'car',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0 FROM autok WHERE aktiv=1
-        UNION ALL SELECT 'style',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0 FROM ruhak WHERE aktiv=1
-        UNION ALL SELECT 'jewel',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0 FROM ekszerek WHERE aktiv=1`;
+          const sql = `SELECT 'stay' AS tipus,id,nev,kategoria,ar,leiras,kep,kepek_json,helyszin,ferohely,'uniszex' AS nem FROM ingatlanok WHERE aktiv=1
+        UNION ALL SELECT 'car',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0,'uniszex' FROM autok WHERE aktiv=1
+        UNION ALL SELECT 'style',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0,nem FROM ruhak WHERE aktiv=1
+        UNION ALL SELECT 'jewel',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0,nem FROM ekszerek WHERE aktiv=1`;
           db.query(sql, (err, tetelek) => {
             if (err) return dbError(res, err);
             ok(res, {
@@ -844,7 +844,12 @@ assetTables.forEach((tabla) => {
         ]
       : ["nev", "kategoria", "ar", "leiras", "kep", "aktiv"];
   fields.push("kepek_json");
+  if (["ruhak", "ekszerek"].includes(tabla)) fields.push("nem");
   function validate(body) {
+    if (["ruhak", "ekszerek"].includes(tabla)) {
+      if (body.nem === undefined) body.nem = "uniszex";
+      if (!["ferfi", "no", "uniszex"].includes(body.nem)) return "Érvényes férfi/női/uniszex kollekció szükséges.";
+    }
     if (
       typeof body.nev !== "string" ||
       body.nev.trim().length < 2 ||
@@ -920,7 +925,7 @@ assetTables.forEach((tabla) => {
         if (
           req.method === "PUT" &&
           fields
-            .filter((f) => f !== "kepek_json")
+            .filter((f) => f !== "kepek_json" && f !== "nem")
             .some((f) => req.body[f] === undefined)
         )
           return fail(res, 400, "Teljes módosításnál minden mező kötelező.");

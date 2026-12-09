@@ -21,5 +21,6 @@ insert('csomagok',['id','slug','nev','kategoria','ingatlan_id','auto_id','ruha_i
 }));
 for(const table of ['ingatlanok','autok','ruhak','ekszerek'])sql+='\nUPDATE '+table+' SET kepek_json = JSON_ARRAY(kep) WHERE kepek_json IS NULL;\n';
 sql+='\n'+fs.readFileSync(path.join(__dirname,'../database/maison_3_migracio.sql'),'utf8');
+sql+='\n'+fs.readFileSync(path.join(__dirname,'../database/maison_3_2_migracio.sql'),'utf8');
 fs.writeFileSync(path.join(__dirname,'../database/maison.sql'),sql,'utf8');
-console.log('maison.sql elkészült: 12 csomag, 12 ingatlan, 12 autó, 12 ruhatár, 12 ékszerszett.');
+console.log('maison.sql elkészült: 12 csomag, 12 ingatlan, 12 autó, 24 ruhatár, 24 ékszerszett (3.2).');

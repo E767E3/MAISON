@@ -18,7 +18,7 @@ function bookingFields(prefix, capacity) {
   return `<fieldset class="booking-options" data-booking-prefix="${prefix}"><legend>Az érkezés részletei</legend>
   <label>Távozás<input id="${prefix}-departure" type="date" min="${plusDays(today(), 1)}" required></label>
   <label>Vendégek száma <small id="${prefix}-capacity">Legfeljebb ${capacity} fő</small><input id="${prefix}-guests" type="number" min="1" max="${capacity}" step="1" value="${Math.min(2, capacity)}" required></label>
-  <details class="guest-details"><summary>Vendégek neme · opcionális</summary><p class="fine-print">A mező szabadon kihagyható. Az árat nem befolyásolja.</p><div id="${prefix}-people"></div></details>
+  <details class="guest-details" open><summary>Vendégek neme: férfi / nő</summary><p class="fine-print">Vendégenként válassz. Az adat az összeállítás része, az árat nem befolyásolja.</p><div id="${prefix}-people"></div></details>
   <label>Hogyan érkeznél?<select id="${prefix}-travel">${Object.entries(
     TRAVEL_FEES,
   )
@@ -59,11 +59,11 @@ function renderPeople(prefix) {
   host.innerHTML = Array.from(
     { length: count },
     (_, i) =>
-      `<label>${i + 1}. vendég<select aria-label="${i + 1}. vendég neme">${[
-        ["nem_adom_meg", "Nem adom meg"],
+      `<label>${i + 1}. vendég<select required data-guest-gender aria-label="${i + 1}. vendég neme">${[
+        ["", "Válassz…"],
         ["no", "Nő"],
         ["ferfi", "Férfi"],
-        ["egyeb", "Egyéb"],
+
       ]
         .map(
           ([value, label]) =>
@@ -95,7 +95,8 @@ function validateBookingFields(prefix) {
     prefix + "-guests",
     prefix + "-flight",
   ];
-  return fields.every((id) => document.getElementById(id).reportValidity());
+  return fields.every((id) => document.getElementById(id).reportValidity()) &&
+    [...document.querySelectorAll(`#${prefix}-people select`)].every(el => el.reportValidity());
 }
 function refreshBookingPrice(prefix) {
   if (prefix === "custom") updateConfig();

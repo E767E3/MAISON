@@ -1,34 +1,18 @@
-# MAISON 3.0 – ellenőrzési jegyzőkönyv
+# MAISON 3.2 ellenőrzés – 2026. december 9.
 
-Dátum: 2026. december 3.
+A futtatás külön, a munkamappában létrehozott MariaDB 10.11 tesztpéldányon történt (127.0.0.1:3332). A felhasználó meglévő XAMPP adatbázisához nem nyúltunk.
 
-| Ellenőrzés | Eredmény |
-|---|---|
-| Önálló dátum-, opció- és bcrypt tesztek | 8 sikeres |
-| Katalógus, fiók, érdeklődés, kedvenc, CRUD és privát fájlok HTTP/MySQL tesztje | 100 sikeres |
-| Frontend DOM-működés | 27 sikeres |
-| Többképes galéria, tárolás, API és lapozás | 36 sikeres |
-| Kosár, demó pénztár, bcrypt átállás és adminletöltési jogosultság | 35 sikeres |
-| Korábbi 2.2 SQL → 3.0 migráció | Kétszeri import és adatmegőrzés ellenőrizve |
-| WPF Release / Windows x64, saját futtatókörnyezettel | Sikeres fordítás és csomagolás |
-| Valódi Chromium böngészős folyamat | Sikeres asztali és 390 px széles mobilnézetben |
+- Teljes maison.sql import és a 3.2-es migráció ismételt futtatása: sikeres. 12 apartman, 12 autó, 24 ruházati és 24 ékszeres tétel, 12 csomag. A ruhák és ékszerek mindegyikéhez 4 képlink tartozik.
+- 48 külön fotóforrás HTTP-válaszának ellenőrzése és képfájl-dekódolása: mind sikeres. A képek szemrevételezve, egy hibás link működő fotóra cserélve. Az ellenőrzési képfájlok nem kerültek a projektbe.
+- npm test: 8 sikeres önálló JavaScript teszt.
+- npm run test:integration: sikeres HTTP- és MySQL-integráció, a bővített 72 tételes kínálattal és eltérő borítókép-URL-ekkel.
+- npm run test:commerce: 35 sikeres ellenőrzés, kosár, demó pénztár, bcrypt, adminletöltés és jogosultság-visszavonás.
+- npm run test:gallery: 36 sikeres API-, MySQL- és DOM-ellenőrzés.
+- npm run test:frontend: 34 sikeres DOM-ellenőrzés; többek között kötelező férfi/nő mezők, női kollekciószűrő, névkereső és értesítéssor.
+- C# képcache és HTTP-képletöltő logika: 20 sikeres ellenőrzés.
+- MySql.Data integráció: 15 sikeres ellenőrzés. Node bcrypt hash ellenőrzése C#-ban, paraméterezett INSERT/UPDATE/DELETE, magyar ékezetek, galériák, kapcsolt csomagok, hibás mezők, idegen kulcs, visszavont szerep és kijelentkezés.
+- WPF Release build és önálló win-x64 publish: sikeres, 0 hiba.
+- Natív Windows WPF UI Automation: a program elindult, a belépés sikeres, a 12 apartman ténylegesen betöltődött MySql.Data kapcsolattal.
+- Chromium asztali és 390 px-es mobilnézet: szűrők, vendégválasztás, bejelentkezett kosároldalpanel és Escape működött, nem volt vízszintes túllógás vagy JavaScript-kivétel. A külső fotók eredeti URL-jeit külön ellenőriztük; a sandbox böngésző hálózati korlátja miatt a vizuális próbában ugyanazon fotók előzetesen letöltött bájtjait szolgálta ki a teszt.
 
-A böngészős próba lefedte az érkezés/távozás szinkronját, a vendégszámot, a reptéri választást, a kész és egyéni csomag kosárba helyezését, a demó rendelés mentését, a saját rendelés megjelenését, az adminlink jogosultság szerinti megjelenítését és a vendégként elkezdett választás belépés utáni kosárba helyezését. A mobilnézetben nem volt vízszintes túlcsordulás.
-
-Az adatbázistesztek valódi MariaDB 10.11 tesztpéldányon, a backendtesztek Node.js alatt futottak. Ez nem a felhasználó saját XAMPP-példányának ellenőrzése. A telepítés után a saját gépen is importálni kell az SQL-t, és ellenőrizni a .env adatokat.
-
-A WPF alkalmazás lefordult; a grafikus felület natív Windows alatti futtatását ebben a Linuxos környezetben nem lehetett ellenőrizni. A kiadási ZIP teljes Windows x64 futtatókörnyezetet és az alkalmazás függőségeit tartalmazza. A Windowsos indítás és az admin műveletek kézi próbája még szükséges.
-
-Valódi fizetési szolgáltatót nem kötöttünk be. Az automatikus tesztek bankkártyaadatot nem használnak. A külső képek elérhetősége a szolgáltatóktól és az internetkapcsolattól függ.
-
-## 3.1 WPF-frissítés
-
-A következő ellenőrzések a mostani WPF-módosításhoz tartoznak; a fenti webes és adatbázisos tesztek az előző, változatlan 3.0-s részek ellenőrzései.
-
-- A WPF projekt Windows x64 Release változata újrafordítva, saját futtatókörnyezettel.
-- Önálló C# tesztek a memória-gyorsítótár működésére, lejáratára, memóriakorlátjára, a galérialinkekre és a képletöltőre.
-- Képletöltési teszt: párhuzamossági korlát, hibás URL, megszakítás, túl nagy válasz, nem képes tartalom.
-- Az új MAISON ikon több méretet tartalmazó ICO-erőforrás.
-- A WPF felület natív Windows alatti futtatását és vizuális megjelenését ebben a Linuxos környezetben továbbra sem lehetett ellenőrizni.
-
-Windowsos kézi próba: belépés → képes lista → galéria / nagyítás → URL szerkesztése → mentés → frissítés → kategóriaváltás → csomag összetevőinek kiválasztása → kijelentkezés. Próbálj hibás képlinket is: a kezelőfelületnek használhatónak kell maradnia.
+A tesztek a helyi iskolai funkciókat ellenőrzik. Valós fizetés, kapacitásfoglalás vagy teljes élesüzemi terhelésvizsgálat nem része a projektnek.

@@ -111,6 +111,7 @@ async function main() {
     .toISOString()
     .slice(0, 10);
   window.document.getElementById("detail-date").dispatchEvent(new window.Event("change", {bubbles:true}));
+  window.document.querySelectorAll("[data-guest-gender]").forEach((el,i)=>el.value=i%2 ? "no" : "ferfi");
   window.document.querySelector("[data-book]").click();
   await waitFor(() => window.document.getElementById("request-form"));
   check(
@@ -119,15 +120,15 @@ async function main() {
   );
   window = await page("osszeallito.html?base=royal");
   check(
-    window.document.querySelectorAll(".option").length === 48,
-    "48 adatbázisos választókártya",
+    window.document.querySelectorAll(".option").length === 72,
+    "72 adatbázisos választókártya",
   );
   for (const key of ["stay", "car", "style", "jewel"]) {
     const radio = window.document.querySelector(
       "input[name=" + key + "]:checked",
     );
     check(
-      Number(radio.value) === 11,
+      window.eval("CUSTOM")[key][Number(radio.value)].id === 12,
       "Csomag pontos tétel-előbeállítása: " + key,
     );
   }
@@ -136,6 +137,21 @@ async function main() {
     window.document.getElementById("config-price").textContent.includes("327"),
     "Alapösszeállító árösszesítés",
   );
+  window = await page("osszeallito.html");
+  const people = [...window.document.querySelectorAll("[data-guest-gender]")];
+  check(people.length === 2 && people.every(el => el.required && !el.checkValidity()), "Vendégenként kötelező férfi/nő választás, üres alapérték");
+  check(people.every(el => [...el.options].map(o=>o.value).join(',') === ',no,ferfi'), "Pontosan nő és férfi választható");
+  people[0].value = 'ferfi'; people[1].value = 'no';
+  const guestCount=window.document.getElementById('custom-guests');guestCount.value=1;guestCount.dispatchEvent(new window.Event('change',{bubbles:true}));
+  check(window.document.querySelector('[data-guest-gender]').value==='ferfi', "Vendégszám változásakor a megmaradó választás nem vész el");
+  const genderFilter=window.document.querySelector('[data-wardrobe-gender="style"]');genderFilter.value='no';genderFilter.dispatchEvent(new window.Event('change',{bubbles:true}));
+  const shown=[...window.document.querySelectorAll('[data-collection="style"] .option-with-gallery')].filter(el=>!el.hidden);
+  check(shown.length>0 && shown.every(el=>['no','uniszex'].includes(el.dataset.gender)), "Női ruhaszűrő kizárja a férfikollekciókat");
+  const search=window.document.querySelector('[data-wardrobe-search="jewel"]');search.value='biztosan-nincs-ilyen';search.dispatchEvent(new window.Event('input',{bubbles:true}));
+  await waitFor(()=>window.document.querySelector('[data-wardrobe-count="jewel"]').textContent.includes('Nincs találat'));
+  check(true,"Ékszerkereső üres találati visszajelzése");
+  window.eval('showToast("<img src=x onerror=alert(1)>");showToast("kettő");showToast("három");showToast("négy");');
+  check(window.document.querySelectorAll('#toastContainer .app-toast').length===3 && !window.document.querySelector('#toastContainer img'), "Legfeljebb három biztonságos szöveges értesítés");
   window = await page("regisztracio.html");
   check(
     !window.document.body.textContent.includes(

@@ -11,7 +11,7 @@ namespace Maison.Admin;
 
 public partial class MainWindow : Window
 {
-    private ApiClient? api;
+    private DatabaseClient? api;
     private string table = "ingatlanok";
     private int? selectedId;
     private bool busy, buildingForm, dirty, restoringSelection, closing;
@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        DatabaseConfig.Text = System.IO.Path.Combine(AppContext.BaseDirectory, "db.env");
         previewDelay.Tick += (_, _) => { previewDelay.Stop(); UpdateGalleryFromFields(); };
     }
     private void SetBusy(bool value, bool cancellable = false)
@@ -57,11 +58,9 @@ public partial class MainWindow : Window
     }
     private async void Login_Click(object sender, RoutedEventArgs e) => await Run(async token =>
     {
-        if (!Uri.TryCreate(ServerUrl.Text.Trim().TrimEnd('/') + "/", UriKind.Absolute, out var address) || (address.Scheme != "http" && address.Scheme != "https"))
-            throw new InvalidOperationException("Érvényes HTTP/HTTPS szervercímet adj meg.");
         if (string.IsNullOrWhiteSpace(Email.Text) || Password.Password.Length == 0)
             throw new InvalidOperationException("Add meg az e-mail-címedet és a jelszavadat.");
-        api?.Dispose(); api = new ApiClient(address);
+        api?.Dispose(); api = new DatabaseClient(DatabaseSettings.Load(DatabaseConfig.Text.Trim()));
         var password = Password.Password; Password.Clear();
         var user = await api.CallAsync("api/bejelentkezes", HttpMethod.Post, new JsonObject { ["email"] = Email.Text.Trim(), ["jelszo"] = password }, token);
         if (user?["szerep"]?.ToString() != "admin")
@@ -189,6 +188,7 @@ public partial class MainWindow : Window
             else
             {
                 if (table == "ingatlanok") { AddText("helyszin", "HELYSZÍN", Get("helyszin")); AddText("ferohely", "FÉRŐHELY · 1–30 FŐ", Get("ferohely", "2")); }
+                if (table is "ruhak" or "ekszerek") AddChoice("nem", "KOLLEKCIÓ", new Dictionary<string, string> { ["ferfi"] = "Férfi", ["no"] = "Női", ["uniszex"] = "Uniszex" }, Get("nem", "uniszex"));
                 AddText("kep", "BORÍTÓKÉP · TELJES HTTP/HTTPS LINK", Get("kep"));
                 AddText("kepek", "GALÉRIA · SORONKÉNT EGY KÉPLINK, MAX. 20", string.Join(Environment.NewLine, GalleryLinks.FromRow(row)), true);
                 Editor.Children.Add(new TextBlock { Text = "Az előnézet gépelés után frissül. A képek internetes linkekről töltődnek.", Foreground = (System.Windows.Media.Brush)FindResource("Muted"), FontSize = 10, Margin = new Thickness(0, -6, 0, 17) });

@@ -27,11 +27,11 @@
     <TextBlock Text="A SZEMÉLYES MUNKATERED" FontSize="10" Foreground="{StaticResource Gold}" FontWeight="SemiBold" Margin="0,0,0,18"/>
     <TextBlock Text="Jó újra itt látni." FontFamily="Georgia" FontSize="37" Margin="0,0,0,18"/>
     <TextBlock Text="Jelentkezz be az admin fiókoddal, és alakítsd a MAISON világát." Foreground="{StaticResource Muted}" LineHeight="23" Margin="0,0,0,30"/>
-    <TextBlock Text="Szerver címe" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ServerUrl" Text="http://localhost:3000"/>
+    <TextBlock Text="MySQL beállításfájl (db.env)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="DatabaseConfig"/>
     <TextBlock Text="E-mail-cím" Style="{StaticResource FieldLabel}"/><TextBox x:Name="Email"/>
     <TextBlock Text="Jelszó" Style="{StaticResource FieldLabel}"/><PasswordBox x:Name="Password" KeyDown="Password_KeyDown"/>
     <Button x:Name="LoginButton" Content="Belépés a MAISON Studióba  →" Click="Login_Click" HorizontalContentAlignment="Center" Padding="18,15"/>
-    <TextBlock Text="Az oldalon regisztrált, CMD-ben adminná tett fiókoddal léphetsz be. A helyi MAISON szerver és a XAMPP MySQL legyen elindítva." Foreground="{StaticResource Muted}" FontSize="11" LineHeight="20" Margin="0,24,0,0"/>
+    <TextBlock Text="Az oldalon regisztrált, CMD-ben adminná tett fiókoddal léphetsz be. A XAMPP MySQL legyen elindítva; az adatkezelés közvetlen MySql.Data kapcsolattal történik." Foreground="{StaticResource Muted}" FontSize="11" LineHeight="20" Margin="0,24,0,0"/>
    </StackPanel>
   </Grid>
   <Grid x:Name="Workspace" Visibility="Collapsed">
@@ -50,7 +50,7 @@
       <Button Content="✉    Érdeklődések" Style="{StaticResource SidebarButton}" Tag="erdeklodesek" Click="Category_Click"/>
       <Button Content="≡    Demó rendelések" Style="{StaticResource SidebarButton}" Tag="demo-rendelesek" Click="Category_Click"/>
      </StackPanel>
-     <StackPanel Grid.Row="2"><Border Background="#263829" CornerRadius="10" Padding="15"><StackPanel><TextBlock Text="Minden kép egy helyen." Foreground="#D9C6A0" FontFamily="Georgia" FontSize="16"/><TextBlock Text="Képlinkek az adatbázisból. Előnézet és galéria közvetlenül itt." Foreground="#9BAB95" FontSize="11" LineHeight="19" Margin="0,9,0,0"/></StackPanel></Border><TextBlock Text="MAISON STUDIO  3.1" Foreground="#74866F" FontSize="9" Margin="8,22,0,0"/></StackPanel>
+     <StackPanel Grid.Row="2"><Border Background="#263829" CornerRadius="10" Padding="15"><StackPanel><TextBlock Text="Minden kép egy helyen." Foreground="#D9C6A0" FontFamily="Georgia" FontSize="16"/><TextBlock Text="Képlinkek az adatbázisból. Előnézet és galéria közvetlenül itt." Foreground="#9BAB95" FontSize="11" LineHeight="19" Margin="0,9,0,0"/></StackPanel></Border><TextBlock Text="MAISON STUDIO  3.2" Foreground="#74866F" FontSize="9" Margin="8,22,0,0"/></StackPanel>
     </Grid>
    </Border>
    <Grid Grid.Column="1" Margin="30,22,30,20">
