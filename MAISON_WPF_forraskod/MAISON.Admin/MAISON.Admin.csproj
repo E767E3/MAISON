@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>MAISON.Admin</AssemblyName>
+    <Version>3.1.0</Version>
+    <Title>MAISON Studio</Title>
+    <Product>MAISON Studio</Product>
+    <Company>MAISON</Company>
+    <Description>MAISON képes asztali adminisztráció</Description>
+    <ApplicationIcon>Assets/maison.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets/maison.ico" />
+    <Resource Include="Assets/maison.png" />
+  </ItemGroup>
+</Project>
