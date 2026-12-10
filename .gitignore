@@ -1,6 +1,4 @@
 node_modules/
-**/db.env
-.env
 *.log
 desktop/**/bin/
 desktop/**/obj/
