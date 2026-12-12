@@ -3,13 +3,14 @@ const wardrobeSizes=['XS','S','M','L','XL','XXL'];
 const journeyJson=value=>typeof value==='string'?JSON.parse(value):value;
 let availableSelection=null;
 function applyAvailabilityFilters(){
- if(!availableSelection)return;
+ if(!availableSelection){if(typeof updateFilterChips==='function')updateFilterChips();return;}
  let count=0;
  document.querySelectorAll('.package-card').forEach(card=>{
   const id=new URL(card.querySelector('a').href).searchParams.get('id');const p=PACKAGES.find(p=>p.id===id);
   card.hidden=!p||!availableSelection.ingatlanok.includes(p.itemIds.stay)||!availableSelection.autok.includes(p.itemIds.car);
   if(!card.hidden)count++;
  });
+ if(typeof updateFilterChips==='function')updateFilterChips();
  const host=document.getElementById('availability-status');if(host)host.textContent=count?`${count} megjelenített csomag szabad a kiválasztott időszakban.`:'A jelenlegi szűrők mellett nincs szabad csomag. Válassz másik időpontot vagy kategóriát.';
 }
 let compared=read('maison-compare',[]);
@@ -28,14 +29,14 @@ function renderWardrobes(prefix,syncBase=false){
  const host=document.getElementById(prefix+'-people');if(!host)return;
  const previous=host._wardrobes||[];const base=baseWardrobe(prefix);
  host.querySelectorAll('[data-guest-gender]').forEach((gender,i)=>{
-  const label=gender.closest('label');let box=label.nextElementSibling?.classList.contains('guest-wardrobe')?label.nextElementSibling:null;
+  const label=gender.closest('label');let box=gender.closest('.comfort-guest')?.querySelector('.guest-wardrobe')||(label.nextElementSibling?.classList.contains('guest-wardrobe')?label.nextElementSibling:null);
   if(!box){box=document.createElement('div');box.className='guest-wardrobe';label.after(box);box.dataset.person=i;}
   let value=previous[i]||{...base,meret:'M'};
   if(syncBase&&i===0)value={...value,...base};
-  const options=(key,id)=>CUSTOM[key].map(o=>`<option value="${o.id}" ${Number(id)===o.id?'selected':''}>${o.name} · ${money(o.price)}/éj</option>`).join('');
+  const options=(key,id)=>(CUSTOM[key].some(o=>o.id===Number(id))?'':'<option value="" selected>Válassz…</option>')+CUSTOM[key].map(o=>`<option value="${o.id}" ${Number(id)===o.id?'selected':''}>${o.name} · ${money(o.price)}/éj</option>`).join('');
   box.innerHTML=`<label>Ruházat<select data-guest-clothes aria-label="${i+1}. vendég ruházata">${options('style',value.ruha_id)}</select></label><label>Méret<select data-guest-size aria-label="${i+1}. vendég ruhamérete">${wardrobeSizes.map(size=>`<option ${size===value.meret?'selected':''}>${size}</option>`).join('')}</select></label><label>Ékszer<select data-guest-jewel aria-label="${i+1}. vendég ékszere">${options('jewel',value.ekszer_id)}</select></label>`;
  });
- host._wardrobes=selectedWardrobes(prefix);refreshJourneyPrice(prefix);
+ host._wardrobes=selectedWardrobes(prefix);refreshJourneyPrice(prefix);if(typeof enhanceGuests==='function')enhanceGuests(prefix);
 }
 function wardrobeDailyExtra(prefix){
  const rows=selectedWardrobes(prefix);if(!rows.length)return 0;const b=baseWardrobe(prefix);
@@ -49,6 +50,7 @@ function journeyTotal(prefix){
  return ((p?.price||0)+wardrobeDailyExtra(prefix))*nights+selectedTravelFee(prefix);
 }
 function refreshJourneyPrice(prefix){
+ if(typeof refreshComfortPrice==='function')queueMicrotask(refreshComfortPrice);
  if(prefix==='custom'&&document.getElementById('config-price'))updateConfig();
  if(prefix==='detail'&&document.getElementById('detail-total'))document.getElementById('detail-total').textContent=money(journeyTotal(prefix));
  const bar=document.getElementById('mobile-journey-total');if(bar)bar.textContent=money(journeyTotal(prefix));
@@ -141,7 +143,7 @@ async function initJourney(){
 }
 document.addEventListener('change',event=>{
  const el=event.target;const box=el.closest('.guest-wardrobe');
- if(box){const host=box.parentElement;host._wardrobes=selectedWardrobes(host.id.split('-')[0]);refreshJourneyPrice(host.id.split('-')[0]);}
+ if(box){const host=box.closest('[id$="-people"]');host._wardrobes=selectedWardrobes(host.id.split('-')[0]);refreshJourneyPrice(host.id.split('-')[0]);}
  const prefix=el.id.startsWith('custom-')?'custom':el.id.startsWith('detail-')?'detail':null;
  if(prefix&&document.getElementById(prefix+'-people')){refreshJourneyPrice(prefix);if(el.id.endsWith('-date')){const month=document.querySelector(`#${prefix}-calendar [data-calendar-month]`);if(month)month.value=el.value.slice(0,7);loadAvailability(prefix);}}
  if(el.matches('[data-calendar-month]'))loadAvailability(el.closest('.availability-calendar').id.split('-')[0]);

@@ -54,7 +54,7 @@ function renderPeople(prefix) {
   const old = [...host.querySelectorAll("[data-guest-gender]")].map((el) => el.value);
   const input = document.getElementById(prefix + "-guests");
   const count = Math.min(
-    Number(input.max),
+    30,
     Math.max(1, Number(input.value) || 1),
   );
   host.innerHTML = Array.from(
@@ -97,6 +97,7 @@ function validateBookingFields(prefix) {
     prefix + "-guests",
     prefix + "-flight",
   ];
+  if(typeof validateComfortBooking==="function")return validateComfortBooking(prefix);
   return fields.every((id) => document.getElementById(id).reportValidity()) &&
     [...document.querySelectorAll(`#${prefix}-people [data-guest-gender]`)].every(el => el.reportValidity());
 }
@@ -119,7 +120,6 @@ document.addEventListener("change", (event) => {
     const capacity = CUSTOM.stay[Number(el.value)].capacity;
     const guests = document.getElementById("custom-guests");
     guests.max = capacity;
-    if (Number(guests.value) > capacity) guests.value = capacity;
     document.getElementById("custom-capacity").textContent =
       `Legfeljebb ${capacity} fő`;
     renderPeople("custom");
@@ -167,16 +167,19 @@ async function addToCart(customMode, p, button) {
     return;
   }
   button.disabled = true;
-  const result = await apiCall("/api/kosar", {
-    method: "POST",
+  const editing=typeof cartEditId!=="undefined"&&cartEditId;
+  const result = await apiCall(editing?"/api/kosar/"+cartEditId:"/api/kosar", {
+    method: editing?"PUT":"POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   button.disabled = false;
   if (!result.ok) {
     toast(result.json.error);
+    if(result.status===409&&typeof showComfortAlternatives==="function")await showComfortAlternatives();
     return;
   }
+  if(editing){toast("Kosártétel frissítve.");location.href="kosar.html";return;}
   await refreshCartBadge();
   modal(
     '<span class="eyebrow">A KOSARADBAN VAN</span><h2>Egy lépéssel<br><em>közelebb.</em></h2><p>' +
@@ -254,6 +257,7 @@ async function loadCart() {
     return;
   }
   const data = result.json.data;
+  if(typeof comfortCartCache!=="undefined")comfortCartCache=data.tetelek;
   checkoutTotal = data.osszeg;
   if (!data.tetelek.length) {
     host.innerHTML =
@@ -267,8 +271,8 @@ async function loadCart() {
     .map((item) => {
       const a = item.ajanlat;
       if (!a)
-        return `<article class="cart-card"><h3>Ez az összeállítás felülvizsgálatra vár.</h3><p role="alert">${escapeHtml(item.hiba)}</p><button class="btn btn-outline" data-remove-cart="${item.id}">Eltávolítom</button></article>`;
-      return `<article class="cart-card">${a.kep ? `<img class="cart-cover" src="${imageUrl(a.kep)}" alt="${escapeHtml(a.nev)}" loading="lazy">` : ""}<span class="eyebrow">${a.csomag_id ? "VÁLOGATOTT CSOMAG" : "SAJÁT ÉLMÉNY"}</span><h2>${escapeHtml(a.nev)}</h2><p>${a.tetelek.map(escapeHtml).join(" · ")}</p>${wardrobeSummary(a.opciok)}<dl class="booking-facts"><div><dt>Időpont</dt><dd>${escapeHtml(a.erkezes)} – ${escapeHtml(a.tavozas)} · ${a.ejszakak} éj</dd></div><div><dt>Vendégek</dt><dd>${a.opciok.vendegszam} fő</dd></div><div><dt>Vendégadatok</dt><dd>${a.opciok.vendegek.map((value, i) => `${i + 1}. vendég: ${{ nem_adom_meg: "Nincs megadva", no: "Nő", ferfi: "Férfi", egyeb: "Egyéb" }[value]}`).join(" · ")}</dd></div><div><dt>Érkezés</dt><dd>${escapeHtml(travelLabel(a.opciok.utazas))}${a.opciok.jarat ? " · " + escapeHtml(a.opciok.jarat) : ""}</dd></div></dl><div class="price-line"><span>Csomag · ${a.ejszakak} éj</span><span>${money(a.osszeg - a.utazas_dij)}</span></div><div class="price-line"><span>Egyszeri utazási díj</span><span>${money(a.utazas_dij)}</span></div><div class="cart-card-bottom"><strong>${money(a.osszeg)}</strong><button class="text-button" data-remove-cart="${item.id}">Eltávolítom</button></div><a class="underlined" href="${a.csomag_id ? "csomag.html?id=" + encodeURIComponent(PACKAGES.find((p) => p.dbId === a.csomag_id)?.id || "") : "osszeallito.html"}">Új időponttal vagy igényekkel állítom össze</a></article>`;
+        return `<article class="cart-card"><h3>Ez az összeállítás felülvizsgálatra vár.</h3><p role="alert">${escapeHtml(item.hiba)}</p><a class="btn btn-outline" href="${comfortEditLink(item)}">Javítás és szerkesztés</a><button class="btn btn-outline" data-remove-cart="${item.id}">Eltávolítom</button></article>`;
+      return `<article class="cart-card">${a.kep ? `<img class="cart-cover" src="${imageUrl(a.kep)}" alt="${escapeHtml(a.nev)}" loading="lazy">` : ""}<span class="eyebrow">${a.csomag_id ? "VÁLOGATOTT CSOMAG" : "SAJÁT ÉLMÉNY"}</span><h2>${escapeHtml(a.nev)}</h2><p>${a.tetelek.map(escapeHtml).join(" · ")}</p>${wardrobeSummary(a.opciok)}<dl class="booking-facts"><div><dt>Időpont</dt><dd>${escapeHtml(a.erkezes)} – ${escapeHtml(a.tavozas)} · ${a.ejszakak} éj</dd></div><div><dt>Vendégek</dt><dd>${a.opciok.vendegszam} fő</dd></div><div><dt>Vendégadatok</dt><dd>${a.opciok.vendegek.map((value, i) => `${i + 1}. vendég: ${{ nem_adom_meg: "Nincs megadva", no: "Nő", ferfi: "Férfi", egyeb: "Egyéb" }[value]}`).join(" · ")}</dd></div><div><dt>Érkezés</dt><dd>${escapeHtml(travelLabel(a.opciok.utazas))}${a.opciok.jarat ? " · " + escapeHtml(a.opciok.jarat) : ""}</dd></div></dl><div class="price-line"><span>Csomag · ${a.ejszakak} éj</span><span>${money(a.osszeg - a.utazas_dij)}</span></div><div class="price-line"><span>Egyszeri utazási díj</span><span>${money(a.utazas_dij)}</span></div><div class="cart-card-bottom"><strong>${money(a.osszeg)}</strong><button class="text-button" data-remove-cart="${item.id}">Eltávolítom</button></div><a class="btn btn-outline" href="${comfortEditLink(item)}">Szerkesztés</a></article>`;
     })
     .join("");
   summary.innerHTML = `<p>${data.tetelek.length} összeállítás</p><div class="price-line total"><span>Összesen</span><strong>${money(data.osszeg)}</strong></div>`;

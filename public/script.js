@@ -120,6 +120,7 @@ function applyCatalog(data) {
       gender: t.nem || "uniszex",
       description: escapeHtml(t.leiras),
       capacity: Number(t.ferohely),
+      amenities: ["medence","terasz","garazs"].filter(k=>Number(t[k])===1),
     });
   });
   for (const key of Object.keys(CUSTOM))
@@ -180,7 +181,7 @@ async function initApp() {
       config[key] = 0;
   config.days = Math.max(1, Math.min(14, Math.trunc(Number(config.days) || 2)));
   await refreshUser();
-  render();
+  await render();
   if (route() === "fiok.html") {
     loadMyRequests();
     loadMyOrders();

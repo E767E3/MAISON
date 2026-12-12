@@ -50,11 +50,12 @@ module.exports = ({
       try {
         items.push({
           id: row.id,
+          valasztas: fromJson(row.valasztas_json),
           ajanlat: await quote(fromJson(row.valasztas_json), connection),
         });
       } catch (err) {
         if (!err.status) throw err;
-        items.push({ id: row.id, hiba: err.message });
+        items.push({ id: row.id, valasztas: fromJson(row.valasztas_json), hiba: err.message });
       }
     }
     return {
@@ -106,6 +107,25 @@ module.exports = ({
       }
     }),
   );
+  app.get("/api/kosar/:id",requireUser,handle(async(req,res)=>{
+    if(!/^\d+$/.test(req.params.id))return fail(res,400,"Hibás kosárazonosító.");
+    const rows=await query(db,"SELECT id,valasztas_json FROM kosar_tetelek WHERE id=? AND felhasznalo_id=?",[req.params.id,req.felhasznalo.id]);
+    if(!rows.length)return fail(res,404,"Nincs ilyen saját kosártétel.");
+    ok(res,{id:rows[0].id,valasztas:fromJson(rows[0].valasztas_json)});
+  }));
+  app.put("/api/kosar/:id",requireUser,handle(async(req,res)=>{
+    if(!/^\d+$/.test(req.params.id))return fail(res,400,"Hibás kosárazonosító.");
+    const conn=await db.promise().getConnection();
+    try{
+      await conn.beginTransaction();
+      await conn.query("SELECT id FROM felhasznalok WHERE id=? FOR UPDATE",[req.felhasznalo.id]);
+      const [rows]=await conn.query("SELECT id FROM kosar_tetelek WHERE id=? AND felhasznalo_id=? FOR UPDATE",[req.params.id,req.felhasznalo.id]);
+      if(!rows.length){await conn.rollback();return fail(res,404,"Nincs ilyen saját kosártétel.");}
+      const data=await quote(req.body,conn.connection);
+      await conn.query("UPDATE kosar_tetelek SET valasztas_json=? WHERE id=? AND felhasznalo_id=?",[JSON.stringify(selection(data)),req.params.id,req.felhasznalo.id]);
+      await conn.commit();ok(res,{id:Number(req.params.id),ajanlat:data});
+    }catch(e){await conn.rollback();throw e}finally{conn.release()}
+  }));
   app.delete(
     "/api/kosar/:id",
     requireUser,

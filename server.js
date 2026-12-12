@@ -183,7 +183,7 @@ const categories = ["essential", "signature", "prive"];
 const assetTables = ["ingatlanok", "autok", "ruhak", "ekszerek"];
 const activePackage =
   "c.aktiv = 1 AND i.aktiv = 1 AND a.aktiv = 1 AND r.aktiv = 1 AND e.aktiv = 1";
-const packageSql = `SELECT c.*, i.helyszin, i.ferohely, i.kep, i.kepek_json, i.nev AS ingatlan_nev,
+const packageSql = `SELECT c.*, i.helyszin, i.ferohely, i.kep, i.kepek_json, i.medence, i.terasz, i.garazs, i.nev AS ingatlan_nev,
  a.nev AS auto_nev, r.nev AS ruha_nev, e.nev AS ekszer_nev
  FROM csomagok c JOIN ingatlanok i ON i.id = c.ingatlan_id
  JOIN autok a ON a.id = c.auto_id JOIN ruhak r ON r.id = c.ruha_id
@@ -209,10 +209,10 @@ app.get("/api/katalogus", (req, res) => {
         packageSql + " WHERE " + activePackage + " ORDER BY c.id",
         (err, csomagok) => {
           if (err) return dbError(res, err);
-          const sql = `SELECT 'stay' AS tipus,id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,helyszin,ferohely,'uniszex' AS nem FROM ingatlanok WHERE aktiv=1
-        UNION ALL SELECT 'car',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,'uniszex' FROM autok WHERE aktiv=1
-        UNION ALL SELECT 'style',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,nem FROM ruhak WHERE aktiv=1
-        UNION ALL SELECT 'jewel',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,nem FROM ekszerek WHERE aktiv=1`;
+          const sql = `SELECT 'stay' AS tipus,id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,helyszin,ferohely,'uniszex' AS nem,medence,terasz,garazs FROM ingatlanok WHERE aktiv=1
+        UNION ALL SELECT 'car',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,'uniszex',0,0,0 FROM autok WHERE aktiv=1
+        UNION ALL SELECT 'style',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,nem,0,0,0 FROM ruhak WHERE aktiv=1
+        UNION ALL SELECT 'jewel',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,nem,0,0,0 FROM ekszerek WHERE aktiv=1`;
           db.query(sql, (err, tetelek) => {
             if (err) return dbError(res, err);
             ok(res, {
@@ -230,6 +230,9 @@ app.get("/api/katalogus", (req, res) => {
 
 function listPackages(req, res) {
   const { kategoria, helyszin, sorrend } = req.query;
+  const guests=Number(req.query.vendegek||1);
+  const amenities=["medence","terasz","garazs"];
+  if(!Number.isInteger(guests)||guests<1||guests>30||amenities.some(k=>req.query[k]!==undefined&&!["0","1"].includes(req.query[k])))return fail(res,400,"Érvénytelen férőhely vagy felszereltségszűrő.");
   if (
     [kategoria, helyszin, sorrend].some(
       (value) => value !== undefined && typeof value !== "string",
@@ -237,8 +240,9 @@ function listPackages(req, res) {
   ) {
     return fail(res, 400, "A keresési feltételek szöveges értékek legyenek.");
   }
-  let sql = packageSql + " WHERE " + activePackage;
-  const params = [];
+  let sql = packageSql + " WHERE " + activePackage + " AND i.ferohely>=?";
+  const params = [guests];
+  for(const key of amenities)if(req.query[key]==="1")sql+=" AND i."+key+"=1";
   if (kategoria && kategoria !== "all") {
     sql += " AND c.kategoria = ?";
     params.push(kategoria);
@@ -677,6 +681,7 @@ app.get("/api/admin/letoltes", requireAdmin, (req, res) => {
     },
   );
 });
+require("./services/comfort-routes")({app,db,validDates,ok,fail,dbError});
 require("./services/cart-routes")({
   app,
   db,
@@ -859,8 +864,10 @@ assetTables.forEach((tabla) => {
         ]
       : ["nev", "kategoria", "ar", "leiras", "kep", "aktiv"];
   fields.push("kepek_json", "leiras_en");
+  if(tabla==="ingatlanok")fields.push("medence","terasz","garazs");
   if (["ruhak", "ekszerek"].includes(tabla)) fields.push("nem");
   function validate(body) {
+    if(tabla==="ingatlanok")for(const key of ["medence","terasz","garazs"]){body[key]??=0;if(![0,1].includes(Number(body[key])))return "A felszereltség értéke 0 vagy 1 legyen.";}
     body.leiras_en ??= "";
     if(typeof body.leiras_en!=="string"||body.leiras_en.length>5000)return "Az angol leírás legfeljebb 5000 karakter lehet.";
     if (["ruhak", "ekszerek"].includes(tabla)) {

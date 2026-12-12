@@ -38,6 +38,7 @@ public static class CatalogValidation
             {
                 Require(Text(data, "helyszin").Trim().Length is >= 1 and <= 100 && Whole(data, "ferohely", 1, 30), "Helyszín és 1–30 fős férőhely szükséges.");
                 columns.AddRange(new[] { "helyszin", "ferohely" });
+                foreach(var key in new[]{"medence","terasz","garazs"}){data[key] ??= 0;Require(Whole(data,key,0,1),"A felszereltség igen/nem érték legyen.");columns.Add(key);}
             }
             if (table is "ruhak" or "ekszerek")
             {

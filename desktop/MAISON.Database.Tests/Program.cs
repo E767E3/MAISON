@@ -17,6 +17,15 @@ var user=await database.CallAsync("api/bejelentkezes",HttpMethod.Post,new(){["em
 Check(user?["szerep"]?.ToString()=="admin" && user?["jelszo_hash"]==null,"Node bcrypt jelszóval közvetlen MySql.Data belépés");
 var dashboard=await database.CallAsync("api/studio/dashboard");
 Check(dashboard?["uj_rendelesek"]!=null && dashboard?["megvalaszolatlan"]!=null && dashboard?["nepszeru"] is JsonArray,"WPF vezérlőpult összesítései olvashatók");
+var amenityBody=new JsonObject{["nev"]="Felszereltségi teszt",["helyszin"]="BUDAPEST",["ferohely"]=4,["kategoria"]="essential",["ar"]=45000,["leiras"]="Bemutató ingatlan",["leiras_en"]="Demo property",["aktiv"]=1,["kep"]="https://images.example.test/property.jpg",["kepek"]=new JsonArray(),["medence"]=1,["terasz"]=0,["garazs"]=1};
+var amenityResult=await database.CallAsync("api/kezelo/ingatlanok",HttpMethod.Post,amenityBody);var amenityId=amenityResult!["id"]!.GetValue<int>();
+try {
+ var amenityRow=await database.CallAsync("api/kezelo/ingatlanok/"+amenityId);
+ Check(amenityRow!["medence"]!.ToString()=="1" && amenityRow["terasz"]!.ToString()=="0" && amenityRow["garazs"]!.ToString()=="1","WPF felszereltség adatbázisba mentve");
+ amenityBody["terasz"]=1;await database.CallAsync("api/kezelo/ingatlanok/"+amenityId,HttpMethod.Put,amenityBody);
+ Check((await database.CallAsync("api/kezelo/ingatlanok/"+amenityId))!["terasz"]!.ToString()=="1","WPF felszereltség szerkeszthető");
+ amenityBody["garazs"]=2;await Reject(async()=>await database.CallAsync("api/kezelo/ingatlanok/"+amenityId,HttpMethod.Put,amenityBody),"WPF hibás felszereltség tiltott");
+} finally {await database.CallAsync("api/kezelo/ingatlanok/"+amenityId,HttpMethod.Delete);}
 var rows=(JsonArray)(await database.CallAsync("api/kezelo/ruhak"))!;
 Check(rows.Count>=24,"Bővített ruhakínálat olvasható");
 Check(((JsonArray)(await database.CallAsync("api/kezelo/csomagok"))!).Count==12,"Kapcsolt csomaglista és képmezők olvashatók");

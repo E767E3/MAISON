@@ -139,10 +139,13 @@ async function updateResults() {
     kategoria: filter.tier,
     helyszin: filter.location,
     sorrend: filter.sort,
+    ...(typeof comfortSearchParams==="function"?comfortSearchParams():{}),
   });
+  const target=document.getElementById("package-results");target.setAttribute("aria-busy","true");if(!target.children.length)target.innerHTML=comfortSkeletons();
   const result = await apiCall("/api/csomagok/kereses?" + params);
   if (current !== listRequest || !document.getElementById("package-results"))
     return;
+  document.getElementById("package-results").setAttribute("aria-busy","false");
   if (!result.ok) {
     document.getElementById("results-count").textContent =
       result.json.error || "Betöltési hiba.";
@@ -155,6 +158,7 @@ async function updateResults() {
   document.getElementById("package-results").innerHTML = list.length
     ? list.map(card).join("")
     : '<div class="empty"><h2>Itt most csend van.</h2><p>Ehhez a helyszínhez és szinthez nincs csomagunk.</p><button class="btn btn-gold" id="reset-filters">Összes csomag mutatása</button></div>';
+  if(typeof updateFilterChips==="function")updateFilterChips();
 }
 function detail() {
   const p = PACKAGES.find(
@@ -208,7 +212,7 @@ function custom() {
     )
     .join(
       "",
-    )}</div><aside class="booking-panel custom-summary"><span class="eyebrow">A SAJÁT MAISON-ÉLMÉNYED</span><h2>Minden <em>összeáll.</em></h2><div id="config-summary"></div><label>Érkezés<input id="custom-date" value="${today()}" type="date" min="${today()}" required></label><label>Éjszakák száma<input id="custom-days" type="number" min="1" max="14" step="1" value="${config.days}"></label>${bookingFields("custom", CUSTOM.stay[config.stay].capacity)}<div id="config-price"></div><button class="btn btn-gold" id="custom-cart">Kosárba teszem</button><button class="btn btn-outline" id="custom-book">Érdeklődöm</button><button class="text-button reset-config" id="reset-config">Alapbeállítások visszaállítása</button><p class="fine-print">A személyre szabás díja a kiválasztott tételek 10%-a. Demoárak, kaució nélkül. Fizetés nem történik.</p></aside></section>`;
+    )}</div><aside class="booking-panel custom-summary"><span class="eyebrow">A SAJÁT MAISON-ÉLMÉNYED</span><h2>Minden <em>összeáll.</em></h2><div id="config-summary"></div><label>Érkezés<input id="custom-date" value="${today()}" type="date" min="${today()}" required></label><label>Éjszakák száma<input id="custom-days" type="number" min="1" max="14" step="1" value="${config.days}" required></label>${bookingFields("custom", CUSTOM.stay[config.stay].capacity)}<div id="config-price"></div><button class="btn btn-gold" id="custom-cart">Kosárba teszem</button><button class="btn btn-outline" id="custom-book">Érdeklődöm</button><button class="text-button reset-config" id="reset-config">Alapbeállítások visszaállítása</button><p class="fine-print">A személyre szabás díja a kiválasztott tételek 10%-a. Demoárak, kaució nélkül. Fizetés nem történik.</p></aside></section>`;
 }
 function configTotal() {
   const base = ["stay", "car", "style", "jewel"].reduce(
@@ -234,6 +238,7 @@ function updateConfig() {
   $("#config-price").innerHTML =
     `<div class="price-line"><span>Tételek / éj</span><span>${money(base)}</span></div><div class="price-line"><span>Személyre szabás (10%) / éj</span><span>${money(fee)}</span></div><div class="price-line"><span>Egyszeri reptéri szolgáltatás</span><span>${money(selectedTravelFee("custom"))}</span></div><div class="price-line total"><span>Összesen · ${config.days} éj</span><strong>${money(total)}</strong></div>`;
   save("maison-config-v2", config);
+  if(typeof refreshComfortPrice==="function")refreshComfortPrice();
 }
 function favoritesPage() {
   return `<section class="page-heading container"><span class="eyebrow">A SZEMÉLYES VÁLOGATÁSOD</span><h1>Ami megérintett.<br><em>Ami rád vár.</em></h1><p>Mentsd el az élményeket, és térj vissza hozzájuk, amikor eljön az idő.</p></section><section class="container selection"><div class="cards" id="favorites-results">${favoriteContent()}</div></section>`;
@@ -449,6 +454,8 @@ document.addEventListener("click", async (e) => {
     updateResults();
   }
   if (b.matches("#reset-filters")) {
+    if(typeof comfortExtraFilters!=="undefined")comfortExtraFilters={vendegek:1,medence:false,terasz:false,garazs:false};
+    if(typeof availableSelection!=="undefined")availableSelection=null;
     filter = { tier: "all", location: "all", sort: "featured" };
     history.replaceState(null, "", "csomagok.html");
     render();
@@ -529,7 +536,7 @@ $("#dialog").addEventListener("click", (e) => {
       e.target.close();
   }
 });
-function render() {
+async function render() {
   header();
   footer();
   const p = route();
@@ -570,8 +577,9 @@ function render() {
   if (p === "osszeallito.html") updateConfig();
   if (["csomag.html", "osszeallito.html"].includes(p))
     initializeBookingFields(p === "csomag.html" ? "detail" : "custom");
-  if (typeof initJourney === "function") initJourney();
+  if (typeof initJourney === "function") await initJourney();
   if (typeof initSalon === "function") initSalon();
+  if (typeof initComfort === "function") await initComfort();
 }
 document.addEventListener("DOMContentLoaded", initApp);
 function accountHome() {

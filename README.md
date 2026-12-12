@@ -1,8 +1,14 @@
-# MAISON 3.6
+# MAISON 3.7
 
 Magyar iskolai projekt: apartman, autó, ruházat és ékszer egy élménycsomagban. Frontend: HTML/CSS/JavaScript a public mappában. Backend: Node.js, Express, dotenv, mysql2, bcrypt. Admin: külön C# WPF program közvetlen MySql.Data adatkezeléssel.
 
 A pénztár demó: pénzlevonást és valódi kapacitásfoglalást nem indít.
+
+## Újdonságok a 3.7-ben
+
+Négy lépéses összeállító, részletes és folyamatos ármagyarázat, ugyanazt a kosártételt frissítő szerkesztés, másolható és összecsukható vendégkártyák, felszereltség- és vendégszűrők eltávolítható címkékkel, szerveres szabadidőpont/tételalternatívák, nagyítható és mobilon lapozható galéria, mező melletti hibák és finomított megjelenés.
+
+Frissítés: [FRISSITES_3_7.md](FRISSITES_3_7.md). Az új SQL-t importáld, a WPF-et is frissítsd; saját `.env` és `db.env` megőrzendő. Új teszt: `npm run test:comfort`.
 
 ## Újdonságok a 3.6-ban
 

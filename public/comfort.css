@@ -1,0 +1,106 @@
+/* Azonos képarányok, nyugodt felület és jól elkülönülő lépések. */
+[hidden]{display:none!important}
+.comfort-layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:40px;align-items:start;margin-bottom:90px}
+.comfort-flow{min-width:0}
+html:has(.comfort-flow){scroll-behavior:auto}
+.comfort-stage h2,.comfort-stage input,.comfort-stage select{scroll-margin-top:180px}
+.comfort-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:28px}
+.comfort-progress button{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:13px 10px;text-align:left;background:transparent;color:var(--muted);border:0;border-bottom:2px solid var(--line);font:inherit;cursor:pointer}
+.comfort-progress button span{width:28px;height:28px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.comfort-progress button strong{font-size:11px;font-weight:600;line-height:1.55}
+.comfort-progress .is-current{color:var(--text);border-color:var(--gold)}
+.comfort-progress .is-current span{background:var(--gold);color:#14291f;border-color:var(--gold)}
+.comfort-progress .is-complete{color:var(--gold)}
+.comfort-step-count{font-size:12px;color:var(--muted);margin:0 0 25px}
+.comfort-stage{border:1px solid var(--line);border-radius:20px;padding:30px;background:var(--surface)}
+.comfort-stage h2{font-size:36px;margin:12px 0 30px;line-height:1.15;overflow-wrap:anywhere}
+.comfort-stage h2:focus{outline:none}
+.comfort-stage .config-group{margin-bottom:30px}
+.comfort-stage .config-group legend{font-size:22px;line-height:1.35}
+.comfort-stage .options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.comfort-stage .option{height:100%}
+.comfort-stage .option img{aspect-ratio:4/3;object-fit:cover}
+.comfort-stage .option-with-gallery{min-width:0}
+.comfort-stage-body>label{display:flex;flex-direction:column;gap:8px;font-size:13px;margin:0 0 22px}
+.comfort-stage-body>label input,.comfort-stage-body>label select{width:100%;min-width:0}
+.comfort-stage input:not([type="radio"]):not([type="checkbox"]),.comfort-stage select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;min-height:48px;padding:12px 14px;font-size:13px;width:100%;min-width:0}
+.comfort-extra-filters input[type="number"]{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
+.comfort-stage .wardrobe-filters input,.comfort-stage .wardrobe-filters select{max-width:100%}
+.comfort-stage .availability-calendar{margin-top:30px}
+.comfort-step-actions{display:flex;justify-content:space-between;gap:18px;margin-top:22px}
+.comfort-step-actions #comfort-next{margin-left:auto}
+.comfort-layout>.booking-panel{top:100px;max-height:calc(100vh - 120px);overflow:auto;padding:26px}
+.comfort-layout .comfort-old-summary{display:none!important}
+.comfort-price h2{font-size:36px;margin:10px 0 18px}
+.comfort-price-nights{font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:12px}
+.comfort-price .price-line{gap:15px;align-items:flex-start;font-size:12px;line-height:1.7}
+.comfort-price .price-line>span:first-child{max-width:65%}
+.comfort-price .price-line>span:last-child{white-space:nowrap}
+.comfort-price .total{margin-top:20px;border-top:1px solid var(--line);padding-top:18px;font-size:14px}
+.comfort-price .total strong{font-size:22px;white-space:nowrap}
+.comfort-price-delta{display:block;color:var(--gold);font-size:10px;line-height:1.7;margin-top:8px}
+.comfort-fixed-items{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:25px}
+.comfort-fixed-items img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.comfort-fixed-items h3{font-size:22px;margin-top:10px}
+.comfort-guest{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:16px;background:var(--bg)}
+.comfort-guest>summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:11px;line-height:1.7;list-style:none}
+.comfort-guest>summary strong{font-weight:600;font-size:13px;white-space:nowrap}
+.comfort-guest>summary>span:nth-child(2){overflow-wrap:anywhere;flex:1}
+.guest-state{color:var(--gold);font-size:10px}
+.comfort-guest[open]>summary{margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.comfort-guest label{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;font-size:12px}
+.comfort-guest select{width:100%;min-width:0}
+.comfort-copy{font-size:11px;text-align:left;line-height:1.7}
+.comfort-field-error{display:block;color:#a33d2c;font-size:12px;font-weight:600;line-height:1.5;margin-top:5px}
+[data-theme="dark"] .comfort-field-error{color:#ffb5a6}
+[aria-invalid="true"]{border-color:#b65440!important;outline-color:#b65440}
+.comfort-edit-banner{background:var(--surface);border:1px solid var(--gold);border-radius:14px;padding:20px;margin-bottom:25px;font-size:13px;line-height:1.8}
+.comfort-edit-banner p{margin:8px 0}
+.comfort-final-review{border-bottom:1px solid var(--line);margin-bottom:28px;padding-bottom:20px;overflow-wrap:anywhere}
+.comfort-final-review h3{font-size:24px}
+.comfort-final-review p{font-size:13px;line-height:1.9}
+.comfort-detail-info{display:block!important}
+.comfort-alternatives{border-top:1px solid var(--line);padding-top:24px;margin-top:20px}
+.comfort-alternatives h3{font-size:23px;margin:25px 0 14px}
+.comfort-alternatives>button{width:100%;font-size:11px;padding:15px}
+.comfort-alternative-dates{display:flex;gap:9px;flex-wrap:wrap}
+.comfort-alternative-dates .btn{font-size:10px;padding:12px}
+.comfort-alternative{display:flex;align-items:center;gap:15px;border:1px solid var(--line);padding:10px;border-radius:12px;background:var(--bg);color:var(--text);text-align:left;width:100%;margin-bottom:10px;font:inherit;cursor:pointer}
+.comfort-alternative img{width:78px;height:65px;object-fit:cover;border-radius:8px}
+.comfort-alternative>span:nth-child(2){flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+.comfort-alternative small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.comfort-alternative>span:last-child{font-size:10px;color:var(--gold)}
+.comfort-extra-filters{display:flex;align-items:center;gap:25px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:20px 0}
+.comfort-extra-filters>label{font-size:12px;display:flex;align-items:center;gap:12px}
+.comfort-extra-filters input[type="number"]{width:80px}
+.comfort-extra-filters fieldset{border:0;display:flex;gap:18px;flex-wrap:wrap;padding:0;margin:0}
+.comfort-extra-filters legend{font-size:11px;margin-bottom:8px;color:var(--muted)}
+.comfort-checkbox{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
+.comfort-checkbox input{accent-color:#2b4d3e;width:18px;height:18px}
+.comfort-extra-filters .fine-print{flex-basis:100%;margin:0}
+.comfort-filter-chips{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0 0}
+.comfort-filter-chips:empty{display:none}
+.comfort-filter-chips button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:25px;padding:8px 13px;font:inherit;font-size:11px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.comfort-filter-chips button span{margin-left:8px}
+.comfort-skeleton-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;grid-column:1/-1;width:100%}
+.comfort-skeleton{min-height:320px;border:1px solid var(--line);border-radius:16px;padding:12px;overflow:hidden}
+.comfort-skeleton div{height:240px;border-radius:10px;background:var(--surface)}
+.comfort-skeleton i{display:block;width:70%;height:15px;background:var(--surface);margin-top:18px;border-radius:5px}
+.comfort-skeleton i:last-child{width:45%}
+@media(prefers-reduced-motion:no-preference){.comfort-skeleton{animation:comfort-pulse 1.8s ease-in-out infinite}.option img,.package-card img{transition:transform .45s ease}.option:hover img{transform:scale(1.025)}}
+@keyframes comfort-pulse{50%{opacity:.5}}
+.gallery-stage{position:relative}
+.comfort-expand-gallery{position:absolute;right:13px;top:13px;background:rgba(20,41,31,.85);color:#f4ead8;border:1px solid #ffffff60;border-radius:25px;padding:9px 13px;z-index:2;cursor:pointer;font-size:11px}
+.comfort-lightbox{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:22px;background:#102019;color:#f4ead8}
+.comfort-lightbox::backdrop{background:#102019}
+.comfort-lightbox header,.comfort-lightbox footer{display:flex;justify-content:space-between;align-items:center;gap:20px;max-width:1400px;margin:auto;font-size:12px}
+.comfort-lightbox header{height:50px}
+.comfort-lightbox footer{height:55px;line-height:1.7;color:#d4ccb9}
+.comfort-lightbox .icon-btn{color:#f4ead8;flex-shrink:0;border:1px solid #ffffff50;border-radius:50%;width:42px;height:42px;font-size:26px}
+.comfort-lightbox-stage{display:flex;align-items:center;gap:15px;height:calc(100dvh - 150px);max-width:1500px;margin:auto}
+.comfort-lightbox-stage img{width:calc(100% - 114px);height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+#product-cover{cursor:zoom-in}
+.package-card img,.cart-cover{object-fit:cover}
+@media(max-width:1100px){.comfort-layout{grid-template-columns:minmax(0,1fr) 310px;gap:24px}.comfort-stage{padding:22px}.comfort-layout>.booking-panel{padding:20px}.comfort-progress button strong{font-size:10px}}
+@media(max-width:820px){.comfort-layout{grid-template-columns:1fr}.comfort-layout>.booking-panel{position:static;max-height:none;overflow:visible}.comfort-stage .options{grid-template-columns:repeat(2,minmax(0,1fr))}.comfort-skeleton-grid{grid-template-columns:1fr 1fr}.comfort-stage h2{font-size:32px}.comfort-flow{order:0}.comfort-layout>.booking-panel{order:1}.comfort-progress{position:sticky;top:76px;background:var(--bg);z-index:5;gap:3px}.comfort-progress button{padding:10px 5px}.comfort-extra-filters{gap:20px}}
+@media(max-width:480px){.comfort-stage{padding:18px;border-radius:14px}.comfort-progress button strong{font-size:9px}.comfort-stage .options{grid-template-columns:1fr}.comfort-progress button span{width:25px;height:25px}.comfort-progress{top:72px}.comfort-guest{padding:13px}.comfort-fixed-items{grid-template-columns:1fr}.comfort-skeleton-grid{grid-template-columns:1fr}.comfort-stage h2{font-size:29px}.comfort-lightbox{padding:12px}.comfort-lightbox-stage{gap:6px}.comfort-lightbox-stage img{width:calc(100% - 76px)}.comfort-lightbox .icon-btn{width:32px;height:32px}.comfort-lightbox footer{font-size:10px}.comfort-lightbox footer span{max-width:230px}.comfort-step-actions .btn{min-width:0}.comfort-stage .btn{white-space:normal;text-align:center}.comfort-alternative img{width:60px;height:60px}}

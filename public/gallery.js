@@ -9,7 +9,7 @@ function galleryMarkup(images, title, id) {
     imageUrl(urls[0]) +
     '" alt="' +
     title +
-    ' — 1. kép" referrerpolicy="no-referrer">' +
+    ' — 1. kép" referrerpolicy="no-referrer"><button type="button" class="comfort-expand-gallery" data-expand-gallery aria-label="Teljes képernyős galéria">Nagyítás ↗</button>' +
     (urls.length > 1
       ? '<button type="button" class="gallery-prev" data-gallery-step="-1" aria-label="Előző kép">‹</button><button type="button" class="gallery-next" data-gallery-step="1" aria-label="Következő kép">›</button>'
       : "") +

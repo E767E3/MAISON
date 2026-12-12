@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>MAISON.Admin</AssemblyName>
-    <Version>3.6.0</Version>
+    <Version>3.7.0</Version>
     <Title>MAISON Studio</Title>
     <Product>MAISON Studio</Product>
     <Company>MAISON</Company>

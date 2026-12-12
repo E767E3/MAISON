@@ -195,7 +195,8 @@ public partial class MainWindow : Window
             }
             else
             {
-                if (table == "ingatlanok") { AddText("helyszin", "HELYSZÍN", Get("helyszin")); AddText("ferohely", "FÉRŐHELY · 1–30 FŐ", Get("ferohely", "2")); }
+                if (table == "ingatlanok") { AddText("helyszin", "HELYSZÍN", Get("helyszin")); AddText("ferohely", "FÉRŐHELY · 1–30 FŐ", Get("ferohely", "2"));
+                  foreach(var pair in new Dictionary<string,string>{{"medence","MEDENCE"},{"terasz","TERASZ"},{"garazs","GARÁZS"}})AddChoice(pair.Key,pair.Value,new Dictionary<string,string>{{"0","Nem"},{"1","Igen"}},Get(pair.Key,"0")); }
                 if (table is "ruhak" or "ekszerek") AddChoice("nem", "KOLLEKCIÓ", new Dictionary<string, string> { ["ferfi"] = "Férfi", ["no"] = "Női", ["uniszex"] = "Uniszex" }, Get("nem", "uniszex"));
                 AddText("kep", "BORÍTÓKÉP · TELJES HTTP/HTTPS LINK", Get("kep"));
                 AddText("kepek", "GALÉRIA · SORONKÉNT EGY KÉPLINK, MAX. 20", string.Join(Environment.NewLine, GalleryLinks.FromRow(row)), true);
@@ -343,7 +344,7 @@ public partial class MainWindow : Window
                 foreach (var url in value.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct()) array.Add(url);
                 result[key] = array;
             }
-            else if (key is "ar" or "ferohely" or "aktiv" || key.EndsWith("_id"))
+            else if (key is "ar" or "ferohely" or "aktiv" or "medence" or "terasz" or "garazs" || key.EndsWith("_id"))
             {
                 if (!int.TryParse(value, out var number)) throw new InvalidOperationException($"A(z) {key} mező egész szám legyen.");
                 result[key] = number;

@@ -5,6 +5,11 @@
  let dictionary={},reverse={},custom={};const originals=new WeakMap(),attributeOriginals=new WeakMap();let scheduled=false,titleState;
  window.registerMaisonTranslations=(hu,en)=>{custom[hu]=en;dictionary[hu]=en;reverse[en]=hu;};
  const patterns=[
+  [/^A megengedett legnagyobb érték: (.+)\.$/,n=>`The maximum allowed value is ${n}.`],
+  [/^A megengedett legkisebb érték: (.+)\.$/,n=>`The minimum allowed value is ${n}.`],
+  [/^(\d+) \/ 4 · (.+)$/,(n,title)=>`${n} / 4 · ${dictionary[title]||title}`],
+  [/^(\d+) vendég$/,n=>`${n} guests`],
+
   [/^(\d{4}-\d{2}-\d{2}): (elmúlt nap|érkezés kiválasztása|foglalt)$/,(date,state)=>`${date}: ${{'elmúlt nap':'past date','érkezés kiválasztása':'select arrival',foglalt:'unavailable'}[state]}`],
   [/^(\d+) éjszaka$/,n=>`${n} nights`],
   [/^(\d+) válogatott élmény$/,n=>`${n} curated experiences`],
