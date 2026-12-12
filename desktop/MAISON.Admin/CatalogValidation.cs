@@ -15,7 +15,9 @@ public static class CatalogValidation
         Require(Whole(data, "ar", 1, 10000000), "Az ár 1–10 000 000 közötti egész szám legyen.");
         Require(Whole(data, "aktiv", 0, 1), "Az állapot 0 vagy 1 legyen.");
         Require(Text(data, "leiras").Length <= 5000, "A leírás legfeljebb 5000 karakter lehet.");
-        var columns = new List<string> { "nev", "kategoria", "ar", "leiras", "aktiv" };
+        Require(Text(data,"leiras_en").Length <= 5000,"Az angol leírás legfeljebb 5000 karakter lehet.");
+        data["leiras_en"] ??= "";
+        var columns = new List<string> { "nev", "kategoria", "ar", "leiras", "leiras_en", "aktiv" };
         if (table == "csomagok")
         {
             Require(Regex.IsMatch(Text(data, "slug"), @"^[a-z0-9][a-z0-9-]{1,79}$"), "A rövid név 2–80 kisbetű, szám vagy kötőjel legyen.");

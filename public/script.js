@@ -79,6 +79,7 @@ function normalizePackage(p) {
 }
 
 function applyCatalog(data) {
+  if(window.registerMaisonTranslations) for(const row of [...data.tetelek,...data.csomagok]) if(row.leiras && row.leiras_en) window.registerMaisonTranslations(row.leiras,row.leiras_en);
   TRAVEL_FEES = data.utazasi_dijak || TRAVEL_FEES;
   const image = (type, id) =>
     imageUrl(

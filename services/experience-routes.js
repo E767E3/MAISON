@@ -18,7 +18,7 @@ module.exports=({app,db,calculate,validDates,requireUser,ok,fail,dbError,passwor
  }));
  app.get('/api/kovetett-rendelesek',requireUser,handle(async(req,res)=>ok(res,await query(db,'SELECT id,osszeg,tetelek_json,allapot,letrehozva FROM demo_rendelesek WHERE felhasznalo_id=? ORDER BY id DESC',[req.felhasznalo.id]))));
  app.post('/api/rendelesek/:id/lemondas',requireUser,handle(async(req,res)=>{
-  const result=await query(db,"UPDATE demo_rendelesek SET allapot='lemondva' WHERE id=? AND felhasznalo_id=? AND allapot<>'lemondva'",[req.params.id,req.felhasznalo.id]);
+  const result=await query(db,"UPDATE demo_rendelesek SET allapot='lemondva',allapot_datum=UTC_TIMESTAMP() WHERE id=? AND felhasznalo_id=? AND allapot<>'lemondva'",[req.params.id,req.felhasznalo.id]);
   if(!result.affectedRows)throw error('Nincs ilyen lemondható rendelés.',404);ok(res,null);
  }));
  app.get('/api/mentett-elmenyek',requireUser,handle(async(req,res)=>ok(res,await query(db,'SELECT id,nev,valasztas_json,letrehozva FROM mentett_elmenyek WHERE felhasznalo_id=? ORDER BY id DESC',[req.felhasznalo.id]))));

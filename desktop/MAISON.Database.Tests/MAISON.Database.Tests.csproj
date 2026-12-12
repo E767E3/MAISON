@@ -2,6 +2,7 @@
  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
  <ItemGroup>
   <PackageReference Include="MySql.Data" Version="9.5.0"/><PackageReference Include="BCrypt.Net-Next" Version="4.0.3"/>
+  <Compile Include="../MAISON.Admin/DatabaseStudio.cs" Link="DatabaseStudio.cs"/>
   <Compile Include="../MAISON.Admin/DatabaseClient.cs" Link="DatabaseClient.cs"/>
   <Compile Include="../MAISON.Admin/DatabaseSettings.cs" Link="DatabaseSettings.cs"/>
   <Compile Include="../MAISON.Admin/CatalogValidation.cs" Link="CatalogValidation.cs"/>

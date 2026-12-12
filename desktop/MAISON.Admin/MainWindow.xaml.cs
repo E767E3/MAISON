@@ -12,7 +12,7 @@ namespace Maison.Admin;
 public partial class MainWindow : Window
 {
     private DatabaseClient? api;
-    private string table = "ingatlanok";
+    private string table = "dashboard";
     private int? selectedId;
     private bool busy, buildingForm, dirty, restoringSelection, closing;
     private CancellationTokenSource? operation;
@@ -25,11 +25,11 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer previewDelay = new() { Interval = TimeSpan.FromMilliseconds(450) };
     private static readonly string[] AssetTables = { "ingatlanok", "autok", "ruhak", "ekszerek" };
     private static readonly Dictionary<string, string> Titles = new() {
-        ["ingatlanok"] = "Apartmanok", ["autok"] = "Autók", ["ruhak"] = "Ruhatár",
+        ["dashboard"] = "Áttekintés", ["admin-naplo"] = "Műveleti napló", ["ingatlanok"] = "Apartmanok", ["autok"] = "Autók", ["ruhak"] = "Ruhatár",
         ["ekszerek"] = "Ékszerek", ["csomagok"] = "Élménycsomagok",
         ["erdeklodesek"] = "Érdeklődések", ["demo-rendelesek"] = "Demó rendelések", ["kapcsolat-uzenetek"] = "Kapcsolat · üzenetek"
     };
-    private bool ReadOnly => table is "erdeklodesek" or "demo-rendelesek" or "kapcsolat-uzenetek";
+    private bool ReadOnly => table is "dashboard" or "admin-naplo" or "erdeklodesek" or "demo-rendelesek" or "kapcsolat-uzenetek";
     public MainWindow()
     {
         InitializeComponent();
@@ -71,7 +71,7 @@ public partial class MainWindow : Window
         }
         UserName.Text = user["nev"]?.ToString() ?? "Adminisztrátor";
         UserInitials.Text = string.Concat(UserName.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
-        catalogCache.Clear(); assets.Clear(); table = "ingatlanok";
+        catalogCache.Clear(); assets.Clear(); table = "dashboard";
         LoginPanel.Visibility = Visibility.Collapsed; Workspace.Visibility = Visibility.Visible;
         await Reload(token);
     });
@@ -87,6 +87,14 @@ public partial class MainWindow : Window
     private async Task Reload(CancellationToken token, bool force = false, int? preferId = null)
     {
         var currentTable = table;
+        CollectionArea.Visibility = currentTable == "dashboard" ? Visibility.Collapsed : Visibility.Visible;
+        DashboardArea.Visibility = currentTable == "dashboard" ? Visibility.Visible : Visibility.Collapsed;
+        if (currentTable == "dashboard") {
+            var summary = await api!.CallAsync("api/studio/dashboard", token: token);
+            BuildStudioDashboard(summary); CategoryTitle.Text="Áttekintés"; RecordCount.Text="A helyi demórendszer aktuális állapota"; NewButton.Visibility=Visibility.Collapsed;
+            foreach(var button in Sidebar.Children.OfType<Button>()) button.Style=(Style)FindResource((string)button.Tag==table?"SidebarActive":"SidebarButton");
+            Status.Text="Áttekintés frissítve."; return;
+        }
         var rows = await FetchTable(currentTable, force, token);
         if (currentTable == "csomagok")
         {
@@ -193,7 +201,8 @@ public partial class MainWindow : Window
                 AddText("kepek", "GALÉRIA · SORONKÉNT EGY KÉPLINK, MAX. 20", string.Join(Environment.NewLine, GalleryLinks.FromRow(row)), true);
                 Editor.Children.Add(new TextBlock { Text = "Az előnézet gépelés után frissül. A képek internetes linkekről töltődnek.", Foreground = (System.Windows.Media.Brush)FindResource("Muted"), FontSize = 10, Margin = new Thickness(0, -6, 0, 17) });
             }
-            AddText("leiras", "LEÍRÁS", Get("leiras"), true);
+            AddText("leiras", "MAGYAR LEÍRÁS", Get("leiras"), true);
+            AddText("leiras_en", "ANGOL LEÍRÁS · OPCIONÁLIS", Get("leiras_en"), true);
             UpdateGalleryFromFields();
         }
         finally { buildingForm = false; dirty = false; }
@@ -211,6 +220,7 @@ public partial class MainWindow : Window
     }
     private void BuildRequest(JsonNode? row)
     {
+        if (table == "admin-naplo" && row != null) { foreach(var pair in new[] { ("admin_email","ADMINISZTRÁTOR"),("muvelet","MŰVELET"),("tabla","TERÜLET"),("rekord_azonosito","REKORDAZONOSÍTÓ"),("reszletek","RÉSZLETEK"),("letrehozva","IDŐPONT") }) AddDetail(pair.Item2,row[pair.Item1]?.ToString()); return; }
         if (row == null) { AddDetail("RÉSZLETEK", "Válassz egy mentett kérést a listából."); return; }
         AddDetail("TÍPUS", table == "kapcsolat-uzenetek" ? "Kapcsolatfelvételi üzenet" : table == "demo-rendelesek" ? "Demó rendelés · nem fizetés és nem foglalás" : "Érdeklődés · nem végleges foglalás");
         foreach (var (key, label) in new[] { ("nev", "KAPCSOLATTARTÓ"), ("email", "E-MAIL-CÍM"), ("letrehozva", "LÉTREHOZVA"), ("allapot", "ÁLLAPOT"), ("targy", "TÁRGY"), ("erkezes", "ÉRKEZÉS"), ("ejszakak", "ÉJSZAKÁK"), ("osszeg", "ÖSSZEG · FT"), ("uzenet", "ÜZENET") }) AddDetail(label, key=="allapot" ? CatalogRecord.FriendlyState(row[key]?.ToString() ?? "") : row[key]?.ToString());

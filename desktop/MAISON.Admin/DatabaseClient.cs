@@ -9,11 +9,13 @@ namespace Maison.Admin;
 
 // Közvetlen ADO.NET kapcsolat: MySqlConnection, MySqlCommand, MySqlDataReader.
 // A nézet korábbi műveletazonosítóit megtartjuk; HTTP-kérés itt nem történik.
-public sealed class DatabaseClient : IDisposable
+public sealed partial class DatabaseClient : IDisposable
 {
     private readonly string connectionString;
     private string? sessionHash;
-    private static readonly string[] Tables = { "ingatlanok", "autok", "ruhak", "ekszerek", "csomagok", "erdeklodesek", "demo_rendelesek", "kapcsolat_uzenetek" };
+    private int? actorId;
+    private string actorEmail = "";
+    private static readonly string[] Tables = { "ingatlanok", "autok", "ruhak", "ekszerek", "csomagok", "erdeklodesek", "demo_rendelesek", "kapcsolat_uzenetek", "admin_naplo" };
     public DatabaseClient(string connectionString) => this.connectionString = connectionString;
 
     private static MySqlCommand Command(MySqlConnection connection, MySqlTransaction? transaction, string sql, params object?[] values)
@@ -81,7 +83,7 @@ public sealed class DatabaseClient : IDisposable
         var rawToken = RandomNumberGenerator.GetBytes(32);
         var nextHash = Convert.ToHexString(SHA256.HashData(rawToken)).ToLowerInvariant();
         await Execute(connection, transaction, "INSERT INTO munkamenetek(token_hash,felhasznalo_id,lejar) VALUES(@p0,@p1,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 8 HOUR))", token, nextHash, user["id"]!.GetValue<int>());
-        transaction.Commit(); sessionHash = nextHash;
+        transaction.Commit(); sessionHash = nextHash; actorId=user["id"]!.GetValue<int>(); actorEmail=user["email"]!.ToString();
         user.AsObject().Remove("jelszo_hash");
         return user;
     }
@@ -91,6 +93,7 @@ public sealed class DatabaseClient : IDisposable
         await connection.OpenAsync(token).ConfigureAwait(false);
         var verb = (method ?? HttpMethod.Get).Method;
         if (route == "api/bejelentkezes" && verb == "POST") return await Login(connection, body ?? new(), token);
+        if (route == "api/studio/dashboard" && verb == "GET") return await StudioDashboard(connection, token);
         if (route == "api/kijelentkezes" && verb == "POST")
         {
             var oldHash = sessionHash; sessionHash = null;
@@ -112,7 +115,7 @@ public sealed class DatabaseClient : IDisposable
                 var sql = table == "csomagok"
                     ? "SELECT c.*,i.kep,i.kepek_json,i.nev AS ingatlan_nev,a.nev AS auto_nev,r.nev AS ruha_nev,e.nev AS ekszer_nev FROM csomagok c JOIN ingatlanok i ON i.id=c.ingatlan_id JOIN autok a ON a.id=c.auto_id JOIN ruhak r ON r.id=c.ruha_id JOIN ekszerek e ON e.id=c.ekszer_id"
                     : "SELECT * FROM `" + table + "`";
-                sql += id > 0 ? " WHERE " + (table == "csomagok" ? "c." : "") + "id=@p0" : " ORDER BY " + (table == "csomagok" ? "c." : "") + "id" + (table is "erdeklodesek" or "demo_rendelesek" or "kapcsolat_uzenetek" ? " DESC LIMIT 200" : "");
+                sql += id > 0 ? " WHERE " + (table == "csomagok" ? "c." : "") + "id=@p0" : " ORDER BY " + (table == "csomagok" ? "c." : "") + "id" + (table is "erdeklodesek" or "demo_rendelesek" or "kapcsolat_uzenetek" or "admin_naplo" ? " DESC LIMIT 200" : "");
                 var rows = await Query(connection, transaction, sql, token, id > 0 ? new object?[] { id } : Array.Empty<object?>());
                 transaction.Commit();
                 return id > 0 ? rows.FirstOrDefault()?.DeepClone() : rows;
@@ -124,6 +127,7 @@ public sealed class DatabaseClient : IDisposable
                 var exists = await Query(connection, transaction, "SELECT id FROM kapcsolat_uzenetek WHERE id=@p0 FOR UPDATE", token, id);
                 if (exists.Count != 1) throw new InvalidOperationException("Az üzenet már nem található.");
                 await Execute(connection, transaction, "UPDATE kapcsolat_uzenetek SET valasz=@p0,valasz_datum=UTC_TIMESTAMP() WHERE id=@p1", token, answer, id);
+                await Audit(connection,transaction,table,verb,id,body,token);
                 transaction.Commit(); return new JsonObject { ["id"] = id };
             }
             if (verb == "PUT" && id > 0 && table == "demo_rendelesek")
@@ -134,13 +138,15 @@ public sealed class DatabaseClient : IDisposable
                 if (existing.Count != 1) throw new InvalidOperationException("A rendelés már nem található.");
                 var current = existing[0]!["allapot"]!.ToString();
                 if (current == "lemondva" || (current == "jovahagyva" && state != "lemondva")) throw new InvalidOperationException("Ez az állapotváltás nem engedélyezett.");
-                await Execute(connection, transaction, "UPDATE demo_rendelesek SET allapot=@p0 WHERE id=@p1", token, state, id);
+                await Execute(connection, transaction, "UPDATE demo_rendelesek SET allapot=@p0,allapot_datum=UTC_TIMESTAMP() WHERE id=@p1", token, state, id);
+                await Audit(connection,transaction,table,verb,id,body,token);
                 transaction.Commit(); return new JsonObject { ["id"] = id };
             }
-            if (table is "erdeklodesek" or "demo_rendelesek" or "kapcsolat_uzenetek") throw new InvalidOperationException("Ez a művelet a mentett kéréseknél nem engedélyezett.");
+            if (table is "erdeklodesek" or "demo_rendelesek" or "kapcsolat_uzenetek" or "admin_naplo") throw new InvalidOperationException("Ez a művelet a mentett kéréseknél nem engedélyezett.");
             if (verb == "DELETE" && id > 0)
             {
                 await Execute(connection, transaction, "DELETE FROM `" + table + "` WHERE id=@p0", token, id);
+                await Audit(connection,transaction,table,verb,id,null,token);
                 transaction.Commit(); return null;
             }
             if ((verb != "POST" || id != 0) && (verb != "PUT" || id < 1)) throw new InvalidOperationException("Nem támogatott művelet.");
@@ -157,6 +163,7 @@ public sealed class DatabaseClient : IDisposable
                 : "UPDATE `" + table + "` SET " + string.Join(',', columns.Select((key, i) => "`" + key + "`=@p" + i)) + " WHERE id=@p" + columns.Length;
             if (id > 0) values.Add(id);
             var inserted = await Execute(connection, transaction, statement, token, values.ToArray());
+            await Audit(connection,transaction,table,verb,id > 0 ? id : checked((int)inserted),data,token);
             transaction.Commit(); return new JsonObject { ["id"] = id > 0 ? id : checked((int)inserted) };
         }
         catch (MySqlException ex) when (ex.Number is 1062 or 1451 or 1452)

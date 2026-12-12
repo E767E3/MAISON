@@ -11,9 +11,12 @@ var checks = 0;
 void Check(bool valid, string message) { if (!valid) throw new Exception(message); Console.WriteLine($"OK {++checks}: {message}"); }
 async Task Reject(Func<Task> action, string message) { try { await action(); } catch (InvalidOperationException) { Check(true,message); return; } throw new Exception("Elfogadott hibás művelet: " + message); }
 await Reject(async () => await database.CallAsync("api/kezelo/ruhak"), "Belépés nélküli olvasás tiltva");
+await Reject(async () => await database.CallAsync("api/studio/dashboard"), "Vezérlőpult belépés nélkül tiltott");
 await Reject(async () => await database.CallAsync("api/bejelentkezes",HttpMethod.Post,new(){["email"]=args[1],["jelszo"]="hibas"}),"Hibás bcrypt jelszó elutasítva");
 var user=await database.CallAsync("api/bejelentkezes",HttpMethod.Post,new(){["email"]=args[1],["jelszo"]=args[2]});
 Check(user?["szerep"]?.ToString()=="admin" && user?["jelszo_hash"]==null,"Node bcrypt jelszóval közvetlen MySql.Data belépés");
+var dashboard=await database.CallAsync("api/studio/dashboard");
+Check(dashboard?["uj_rendelesek"]!=null && dashboard?["megvalaszolatlan"]!=null && dashboard?["nepszeru"] is JsonArray,"WPF vezérlőpult összesítései olvashatók");
 var rows=(JsonArray)(await database.CallAsync("api/kezelo/ruhak"))!;
 Check(rows.Count>=24,"Bővített ruhakínálat olvasható");
 Check(((JsonArray)(await database.CallAsync("api/kezelo/csomagok"))!).Count==12,"Kapcsolt csomaglista és képmezők olvashatók");
@@ -56,6 +59,11 @@ try {
  Check(JsonNode.Parse(row!["kepek_json"]!.ToString())!.AsArray().Count==2,"Képlinkek JSON-ként ténylegesen az adatbázisban");
  body["ar"]=23456;await database.CallAsync("api/kezelo/ruhak/"+created,HttpMethod.Put,body);
  row=await database.CallAsync("api/kezelo/ruhak/"+created);Check(long.Parse(row!["ar"]!.ToString())==23456,"Közvetlen UPDATE működik");
+ body["leiras_en"]="English catalogue description.";await database.CallAsync("api/kezelo/ruhak/"+created,HttpMethod.Put,body);
+ row=await database.CallAsync("api/kezelo/ruhak/"+created);Check(row?["leiras_en"]?.ToString()=="English catalogue description.","WPF angol katalógusleírás mentése");
+ var audit=(JsonArray)(await database.CallAsync("api/kezelo/admin-naplo"))!;
+ Check(audit.Any(entry=>entry?["admin_email"]?.ToString()==args[1] && entry?["rekord_azonosito"]?.ToString()==created.ToString() && entry?["reszletek"]?.ToString().Contains("ar")==true),"WPF ár- és leírásmódosítás adminnal együtt naplózva");
+ await Reject(async()=>await database.CallAsync("api/kezelo/admin-naplo/1",HttpMethod.Delete),"Műveleti napló nem törölhető az adminprogramból");
  body["nem"]="tiltott";await Reject(async()=>await database.CallAsync("api/kezelo/ruhak/"+created,HttpMethod.Put,body),"Hibás kollekció elutasítva");body["nem"]="no";
  body["kep"]="file:///C:/test.jpg";await Reject(async()=>await database.CallAsync("api/kezelo/ruhak/"+created,HttpMethod.Put,body),"Helyi képútvonal elutasítva");
  await Reject(async()=>await database.CallAsync("api/kezelo/felhasznalok"),"Nem engedélyezett SQL-tábla elutasítva");

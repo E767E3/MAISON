@@ -1,33 +1,29 @@
-MAISON STUDIO 3.2 – Windows admin, MySql.Data
+MAISON STUDIO 3.6 – Windows admin, MySql.Data
 
-1. A ZIP teljes tartalmát csomagold ki egy mappába. Indítsd el a XAMPP MySQL-t.
+1. A ZIP teljes tartalmát csomagold ki. Indítsd el a XAMPP MySQL-t.
 2. Másold a db.env.example fájlt db.env néven a MAISON.Admin.exe mellé.
-3. Állítsd be a saját helyi MySQL adatokat (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME).
-4. A phpMyAdminban az adatbázis legyen frissítve a maison_3_2_migracio.sql fájllal.
-5. Indítsd el a MAISON.Admin.exe programot, majd lépj be a MAISON adminfiókoddal.
-   A belépőoldalon a db.env teljes elérési útja módosítható.
+3. Töltsd ki a saját DB_HOST, DB_PORT, DB_USER, DB_PASSWORD és DB_NAME adataidat.
+4. Importáld a teljes projekt egyetlen database/maison.sql fájlját a phpMyAdminban.
+5. Indítsd el a MAISON.Admin.exe programot, és lépj be a MAISON adminfiókoddal.
 
-Ez a kiadás közvetlenül használja a MySql.Data NuGet-csomagot. A WPF adatkezeléséhez
-nem kell a Node szervert elindítani; a weboldalhoz és regisztrációhoz továbbra is kell.
-A helyi MySQL root jelszó NEM azonos a MAISON-fiók jelszavával.
+A helyi MySQL-fiók és a MAISON adminfiók különböző adat. Saját adminfiókhoz
+regisztrálj a weboldalon, majd a projekt gyökerében: npm run admin -- sajat@email.hu
+A régi scrypt jelszót egy webes belépés vagy az npm run password parancs állítja át bcryptre.
 
-Adminjog: regisztráció a weboldalon, majd a projekt gyökerében:
-npm run admin -- sajat@email.hu
+Belépéskor az Áttekintő látszik: új rendelések, megválaszolatlan üzenetek,
+aktív/jövőbeli foglalási tételek, demóösszeg, népszerű csomagok és friss műveletek.
+Az Adminnapló csak olvasható, a programban végzett műveleteket mutatja.
+A katalógusokban külön Angol leírás mező tölthető ki a HU/EN weboldalhoz.
+A rendeléseknél állapot menthető, a kapcsolatüzenetekre válasz írható.
+A saját fiókból küldött üzenetre adott válasz a webes fiókban is megjelenik.
 
-Régi scrypt jelszónál előbb lépj be egyszer a weboldalon, vagy használd az
-npm run password -- sajat@email.hu parancsot a bcrypt-átálláshoz.
+A képek internetes SQL-linkekről töltődnek, memóriában gyorsítótárazva.
+A katalógusképekből nincs helyi képmappa; több kép URL-je is szerkeszthető.
+A program közvetlen MySql.Data NuGet adatkezeléssel dolgozik. A WPF-hez nem
+kell Node szerver; a weboldalhoz és regisztrációhoz igen. Azonos adatbázist állíts be.
 
-A képek internetes linkekről töltődnek. Az alkalmazás memóriában gyorsítótárazza őket;
-a katalógusképekből nem készül helyi képmappa. Az SQL-ben kep és kepek_json mezők vannak.
-A ruhák/ékszerek férfi, női és uniszex címkéje, valamint a galériák itt is szerkeszthetők.
-
-A db.env saját helyi konfiguráció, ne töltsd fel GitHubra és ne add másnak.
-A program localhost/loopback adatbázishoz készült, a pénztár továbbra is demó.
-
-A teljes forrás a külön WPF-forráscsomagban és a teljes projekt desktop könyvtárában
-található. Visual Studio / .NET 10 SDK szükséges a forrás fordításához;
-a kész Windows-kiadás saját futtatókörnyezetet tartalmaz.
-
-MAISON 3.4: a Kapcsolat · üzenetek menüben a webes kapcsolatfelvételi űrlap üzenetei olvashatók. Frissíts a legutóbbi üzenetekért. Előtte importáld a projekt egyetlen database/maison.sql fájlját.
-
-MAISON 3.5: a Demó rendelések részleteinél állapot menthető. A Kapcsolat · üzenetek részben válaszolhatsz a felhasználónak; belépve küldött üzenet esetén a válasz a saját fiókjában látható. A database/maison.sql új verzióját importáld; lásd FRISSITES_3_5.md.
+A db.env helyi konfiguráció, ne add másnak. Frissítéskor őrizd meg.
+A program localhost/loopback adatbázishoz készült. A pénztár és a bevételi összeg demó.
+A kész Windows-kiadás saját futtatókörnyezetet tartalmaz; a forrás fordításához
+Visual Studio / .NET 10 SDK kell. A forrás a külön WPF-forráscsomagban és a
+teljes projekt desktop mappájában található. Részletek: FRISSITES_3_6.md.

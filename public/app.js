@@ -1,6 +1,6 @@
 const $ = (s, r = document) => r.querySelector(s);
 const money = (n) =>
-  new Intl.NumberFormat("hu-HU", {
+  new Intl.NumberFormat(window.maisonLanguage === "en" ? "en-GB" : "hu-HU", {
     style: "currency",
     currency: "HUF",
     maximumFractionDigits: 0,
@@ -52,7 +52,7 @@ const route = () => location.pathname.split("/").pop() || "index.html";
 function header() {
   const p = route();
   $("#header").innerHTML =
-    `<a class="brand" href="index.html" aria-label="MAISON főoldal">MAISON<span>CURATED LIVING</span></a><nav id="nav" aria-label="Fő navigáció"><a class="${p === "index.html" ? "active" : ""}" href="index.html">Főoldal</a><a class="${p === "csomagok.html" ? "active" : ""}" href="csomagok.html">Élménycsomagok</a><a class="${p === "osszeallito.html" ? "active" : ""}" href="osszeallito.html">Saját élmény</a><a class="${p === "rolunk.html" ? "active" : ""}" href="rolunk.html">Rólunk</a><a class="${p === "kapcsolat.html" ? "active" : ""}" href="kapcsolat.html">Kapcsolat</a></nav><div class="nav-actions"><button class="icon-btn theme" aria-label="Váltás világos témára">${icon("sun")}</button><a class="icon-btn cart-link" href="kosar.html" aria-label="Kosaram">${icon("cart")}<span id="cart-count"></span></a><a class="icon-btn favorite-link" href="kedvencek.html" aria-label="Kedvenceim">${icon("heart")}<span id="fav-count">${favorites.length || ""}</span></a><a href="${currentUser ? "fiok.html" : "bejelentkezes.html"}" class="account-nav ${["bejelentkezes.html", "regisztracio.html", "fiok.html"].includes(p) ? "active" : ""}" aria-label="Bejelentkezés">${icon("user")}<span>${currentUser ? "Fiókom" : "Bejelentkezés"}</span></a><button class="icon-btn mobile-menu" aria-label="Menü megnyitása" aria-expanded="false">${icon("menu")}</button></div>`;
+    `<a class="brand" href="index.html" aria-label="MAISON főoldal">MAISON<span>CURATED LIVING</span></a><nav id="nav" aria-label="Fő navigáció"><a class="${p === "index.html" ? "active" : ""}" href="index.html">Főoldal</a><a class="${p === "csomagok.html" ? "active" : ""}" href="csomagok.html">Élménycsomagok</a><a class="${p === "osszeallito.html" ? "active" : ""}" href="osszeallito.html">Saját élmény</a><a class="${p === "rolunk.html" ? "active" : ""}" href="rolunk.html">Rólunk</a><a href="ajanlo.html" class="${p === "ajanlo.html" ? "active" : ""}">Élményajánló</a><a class="${p === "kapcsolat.html" ? "active" : ""}" href="kapcsolat.html">Kapcsolat</a></nav><div class="nav-actions"><button class="icon-btn theme" aria-label="Váltás világos témára">${icon("sun")}</button><a class="icon-btn cart-link" href="kosar.html" aria-label="Kosaram">${icon("cart")}<span id="cart-count"></span></a><a class="icon-btn favorite-link" href="kedvencek.html" aria-label="Kedvenceim">${icon("heart")}<span id="fav-count">${favorites.length || ""}</span></a><a href="${currentUser ? "fiok.html" : "bejelentkezes.html"}" class="account-nav ${["bejelentkezes.html", "regisztracio.html", "fiok.html"].includes(p) ? "active" : ""}" aria-label="Bejelentkezés">${icon("user")}<span>${currentUser ? "Fiókom" : "Bejelentkezés"}</span></a><button class="icon-btn mobile-menu" aria-label="Menü megnyitása" aria-expanded="false">${icon("menu")}</button></div>`;
   updateThemeLabel();
 }
 function footer() {
@@ -543,6 +543,7 @@ function render() {
     "kapcsolat.html": contactPage,
     "osszehasonlitas.html": comparePage,
     "termek.html": productPage,
+    "ajanlo.html": recommenderPage,
     "bejelentkezes.html": () => accountPage(false),
     "regisztracio.html": () => accountPage(true),
     "fiok.html": accountHome,
@@ -550,7 +551,7 @@ function render() {
     "penztar.html": checkoutPage,
   };
   $("#main").innerHTML = (views[p] || home)();
-  document.title = `${{ "index.html": "Egy életérzés. A tiéd.", "csomagok.html": "Élménycsomagok", "csomag.html": "A kiválasztott élmény", "osszeallito.html": "Saját élmény", "kedvencek.html": "Kedvenceim", "rolunk.html": "Rólunk", "kapcsolat.html": "Kapcsolat", "osszehasonlitas.html": "Összehasonlítás", "termek.html": "Kollekciórészletek", "bejelentkezes.html": "Bejelentkezés", "regisztracio.html": "Regisztráció", "fiok.html": "Fiókom", "kosar.html": "Kosaram", "penztar.html": "Demó pénztár" }[p] || "Curated living"} — MAISON`;
+  document.title = `${{ "index.html": "Egy életérzés. A tiéd.", "csomagok.html": "Élménycsomagok", "csomag.html": "A kiválasztott élmény", "osszeallito.html": "Saját élmény", "kedvencek.html": "Kedvenceim", "rolunk.html": "Rólunk", "kapcsolat.html": "Kapcsolat", "osszehasonlitas.html": "Összehasonlítás", "termek.html": "Kollekciórészletek", "ajanlo.html": "Személyes élményajánló", "bejelentkezes.html": "Bejelentkezés", "regisztracio.html": "Regisztráció", "fiok.html": "Fiókom", "kosar.html": "Kosaram", "penztar.html": "Demó pénztár" }[p] || "Curated living"} — MAISON`;
   const places = [...new Set(PACKAGES.map((item) => item.location))].sort();
   for (const id of ["home-location", "location-filter"]) {
     const el = document.getElementById(id);
@@ -570,6 +571,7 @@ function render() {
   if (["csomag.html", "osszeallito.html"].includes(p))
     initializeBookingFields(p === "csomag.html" ? "detail" : "custom");
   if (typeof initJourney === "function") initJourney();
+  if (typeof initSalon === "function") initSalon();
 }
 document.addEventListener("DOMContentLoaded", initApp);
 function accountHome() {

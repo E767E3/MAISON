@@ -75,9 +75,15 @@ app.use("/api", (req, res, next) => {
 });
 
 function ok(res, data, status = 200) {
-  return res
+  const send = () => res
     .status(status)
     .json({ success: true, data: attachGalleries(data) });
+  const req = res.req;
+  if (req?.felhasznalo?.szerep === "admin" && /^\/api\/kezelo\/(ingatlanok|autok|ruhak|ekszerek|csomagok)(?:\/\d+)?(?:\?|$)/.test(req.originalUrl) && ["POST","PUT","PATCH","DELETE"].includes(req.method)) {
+    require("./services/audit").recordWebAudit(db,req,data).then(send).catch(error=>{console.error("Naplózási hiba:",error.code);send();});
+    return;
+  }
+  return send();
 }
 function galleryUrls(row) {
   let extra = [];
@@ -203,10 +209,10 @@ app.get("/api/katalogus", (req, res) => {
         packageSql + " WHERE " + activePackage + " ORDER BY c.id",
         (err, csomagok) => {
           if (err) return dbError(res, err);
-          const sql = `SELECT 'stay' AS tipus,id,nev,kategoria,ar,leiras,kep,kepek_json,helyszin,ferohely,'uniszex' AS nem FROM ingatlanok WHERE aktiv=1
-        UNION ALL SELECT 'car',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0,'uniszex' FROM autok WHERE aktiv=1
-        UNION ALL SELECT 'style',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0,nem FROM ruhak WHERE aktiv=1
-        UNION ALL SELECT 'jewel',id,nev,kategoria,ar,leiras,kep,kepek_json,'',0,nem FROM ekszerek WHERE aktiv=1`;
+          const sql = `SELECT 'stay' AS tipus,id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,helyszin,ferohely,'uniszex' AS nem FROM ingatlanok WHERE aktiv=1
+        UNION ALL SELECT 'car',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,'uniszex' FROM autok WHERE aktiv=1
+        UNION ALL SELECT 'style',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,nem FROM ruhak WHERE aktiv=1
+        UNION ALL SELECT 'jewel',id,nev,kategoria,ar,leiras,leiras_en,kep,kepek_json,'',0,nem FROM ekszerek WHERE aktiv=1`;
           db.query(sql, (err, tetelek) => {
             if (err) return dbError(res, err);
             ok(res, {
@@ -698,7 +704,10 @@ const packageFields = [
   "leiras",
   "aktiv",
 ];
+packageFields.push("leiras_en");
 function validatePackage(body) {
+  body.leiras_en ??= "";
+  if(typeof body.leiras_en!=="string"||body.leiras_en.length>5000)return "Az angol leírás legfeljebb 5000 karakter lehet.";
   if (
     typeof body.slug !== "string" ||
     !/^[a-z0-9][a-z0-9-]{1,79}$/.test(body.slug)
@@ -849,9 +858,11 @@ assetTables.forEach((tabla) => {
           "aktiv",
         ]
       : ["nev", "kategoria", "ar", "leiras", "kep", "aktiv"];
-  fields.push("kepek_json");
+  fields.push("kepek_json", "leiras_en");
   if (["ruhak", "ekszerek"].includes(tabla)) fields.push("nem");
   function validate(body) {
+    body.leiras_en ??= "";
+    if(typeof body.leiras_en!=="string"||body.leiras_en.length>5000)return "Az angol leírás legfeljebb 5000 karakter lehet.";
     if (["ruhak", "ekszerek"].includes(tabla)) {
       if (body.nem === undefined) body.nem = "uniszex";
       if (!["ferfi", "no", "uniszex"].includes(body.nem)) return "Érvényes férfi/női/uniszex kollekció szükséges.";
@@ -931,7 +942,7 @@ assetTables.forEach((tabla) => {
         if (
           req.method === "PUT" &&
           fields
-            .filter((f) => f !== "kepek_json" && f !== "nem")
+            .filter((f) => f !== "kepek_json" && f !== "nem" && f !== "leiras_en")
             .some((f) => req.body[f] === undefined)
         )
           return fail(res, 400, "Teljes módosításnál minden mező kötelező.");
@@ -975,6 +986,7 @@ assetTables.forEach((tabla) => {
     );
   });
 });
+require('./services/salon-routes')({app,db,requireUser,requireAdmin,ok,fail,dbError,packageSql,activePackage});
 require('./services/experience-routes')({app,db,calculate,validDates,requireUser,requireAdmin,ok,fail,dbError,passwordHash,passwordCheck});
 const { attachContactRoutes } = require('./services/contact-routes');
 attachContactRoutes(app, db, { requireAdmin, ok, fail, dbError });

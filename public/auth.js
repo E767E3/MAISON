@@ -29,7 +29,7 @@ function validateAccountPasswords() {
   const mismatch =
     confirm.value !== "" &&
     confirm.value !== document.getElementById("account-password").value;
-  confirm.setCustomValidity(mismatch ? "A két jelszó nem egyezik." : "");
+  confirm.setCustomValidity(mismatch ? window.maisonT("A két jelszó nem egyezik.") : "");
   confirm.setAttribute("aria-invalid", String(mismatch));
   document.getElementById("password-match").textContent = mismatch
     ? "A két jelszó nem egyezik."

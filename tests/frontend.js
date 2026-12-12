@@ -70,6 +70,8 @@ async function main() {
       },
     );
     windows.push(dom.window);
+    // A teljes oldalbetöltést is megvárjuk: a késői erőforrás-callback nem futhat bezárt jsdom ablakon.
+    await waitFor(() => dom.window.document.readyState === "complete");
     await waitFor(
       () =>
         dom.window.document.querySelector("#main h1") &&
