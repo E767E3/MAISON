@@ -85,9 +85,11 @@ async function main() {
     window.document.querySelectorAll(".package-card").length === 3,
     "Főoldali adatbázisos ajánlók",
   );
+  const initialTheme = window.document.documentElement.dataset.theme;
   window.document.querySelector(".theme").click();
   check(
-    window.document.documentElement.dataset.theme === "light",
+    window.document.documentElement.dataset.theme !== initialTheme &&
+      window.localStorage.getItem('maison-theme') === window.document.documentElement.dataset.theme,
     "Témaváltás",
   );
   window = await page("csomagok.html");

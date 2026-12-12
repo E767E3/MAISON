@@ -1,12 +1,12 @@
-# MAISON 3.2
+# MAISON 3.3
 
 Magyar iskolai projekt: apartman, autó, ruházat és ékszer egy élménycsomagban. Frontend: HTML/CSS/JavaScript a public mappában. Backend: Node.js, Express, dotenv, mysql2, bcrypt. Admin: külön C# WPF program közvetlen MySql.Data adatkezeléssel.
 
 A pénztár demó: pénzlevonást és valódi kapacitásfoglalást nem indít.
 
-## Frissítés 3.1-ről
+## Frissítés és egyetlen SQL-import
 
-Olvasd el a [3.2-es frissítési útmutatót](FRISSITES_3_2.md). A phpMyAdminba a `database/maison_3_2_migracio.sql` fájlt importáld; őrizd meg a saját `.env` fájlodat.
+A [3.3-as útmutató](FRISSITES_3_3.md) szerint kizárólag a `database/maison.sql` fájlt kell importálni. Ez tartalmaz minden táblát, korábbi frissítést, kezdőadatot és képlinket. Új telepítésre és meglévő MAISON 2.x/3.x adatbázisra is használható. Import előtt készíts mentést.
 
 ## Új telepítés
 
@@ -38,3 +38,7 @@ C# képcache-tesztek: `dotnet run --project desktop/MAISON.Admin.Tests -c Releas
 A közvetlen MySql.Data integráció külön tesztprojektjének használatát a frissítési útmutató írja le.
 
 A `.env`, `db.env`, node_modules, bin, obj és publish könyvtárak helyi állományok. A WPF-programhoz tartozó helyi MAISON ikon kivételével a katalógusfotókat külső URL-ről kérik le a kliensek.
+
+## A 3.3-as kiadás ellenőrzése
+
+Lásd [ELLENORZES_3_3.md](ELLENORZES_3_3.md). A korábbi ELLENORZES.md a 3.2-es WPF- és adatbázispróbák történeti jegyzőkönyve.

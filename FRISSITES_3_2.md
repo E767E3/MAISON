@@ -1,10 +1,12 @@
+> A 3.3-as csomagban egyetlen SQL-import van: `database/maison.sql`. Lásd FRISSITES_3_3.md.
+
 # MAISON 3.2 – MySql.Data és bővített kollekciók
 
 ## Meglévő projekt frissítése
 
 1. Készíts adatbázismentést. Állítsd le a Node szervert és a régi adminprogramot.
 2. Másold be az új forrásfájlokat; a saját `.env` fájlodat tartsd meg.
-3. A phpMyAdminban importáld a `database/maison_3_2_migracio.sql` fájlt a már 3.0/3.1-es adatbázisba. A teljes `maison.sql` friss telepítéshez készült.
+3. A phpMyAdminban importáld a `database/maison.sql` fájlt a már 3.0/3.1-es adatbázisba. A teljes `maison.sql` friss telepítéshez készült.
 4. CMD a projekt gyökerében: `npm install`, majd `npm start`.
 5. Böngészőben Ctrl+F5, hogy az új JavaScript és CSS töltődjön be.
 6. A régi WPF helyett az új Windows-csomag teljes tartalmát csomagold ki egy új mappába.
