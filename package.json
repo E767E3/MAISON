@@ -1,6 +1,6 @@
 {
   "name": "maison-mysql",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "MAISON - Express, dotenv, XAMPP MySQL és public frontend",
   "main": "server.js",
   "scripts": {
@@ -19,7 +19,8 @@
     "admin:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-admin.ps1",
     "test:commerce": "node tests/commerce-integration.js",
     "password": "node scripts/reset-password.js",
-    "db:migrate-v32": "node scripts/migrate-v32.js"
+    "db:migrate-v32": "node scripts/migrate-v32.js",
+    "db:export": "node scripts/export-db.js"
   },
   "keywords": [],
   "author": "",

@@ -35,6 +35,12 @@ app.use(
 );
 app.use(express.json({ limit: "128kb" }));
 app.use(express.urlencoded({ extended: false, limit: "128kb" }));
+app.use('/api', (req,res,next) => {
+  if (!['GET','HEAD','OPTIONS'].includes(req.method)) res.once('finish', () => {
+    if(res.statusCode>=200 && res.statusCode<300) app.locals.sqlExportTrigger?.();
+  });
+  next();
+});
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
@@ -969,6 +975,9 @@ assetTables.forEach((tabla) => {
     );
   });
 });
+const { attachContactRoutes } = require('./services/contact-routes');
+attachContactRoutes(app, db, { requireAdmin, ok, fail, dbError });
+const { startAutoExport } = require('./services/sql-export');
 app.use("/api", (req, res) => fail(res, 404, "Végpont nem található."));
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
@@ -987,6 +996,7 @@ if (require.main === module) {
       return;
     }
     connection.release();
+    startAutoExport(db, app);
     console.log("Sikeres MySQL kapcsolat: " + process.env.DB_NAME);
     app.listen(PORT, HOST, () =>
       console.log(`MAISON: http://localhost:${PORT}`),

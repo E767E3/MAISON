@@ -17,6 +17,20 @@ Check(user?["szerep"]?.ToString()=="admin" && user?["jelszo_hash"]==null,"Node b
 var rows=(JsonArray)(await database.CallAsync("api/kezelo/ruhak"))!;
 Check(rows.Count>=24,"Bővített ruhakínálat olvasható");
 Check(((JsonArray)(await database.CallAsync("api/kezelo/csomagok"))!).Count==12,"Kapcsolt csomaglista és képmezők olvashatók");
+using(var messageConnection=new MySqlConnection(connectionString)) {
+ await messageConnection.OpenAsync();
+ using var insertMessage=new MySqlCommand("INSERT INTO kapcsolat_uzenetek(nev,email,targy,uzenet) VALUES('WPF teszt','wpf34@example.test','Kapcsolati próba','Magyar ékezetes üzenet a kapcsolatfelvételi űrlapról.')",messageConnection);
+ await insertMessage.ExecuteNonQueryAsync();var messageId=insertMessage.LastInsertedId;
+ try {
+  var messages=(JsonArray)(await database.CallAsync("api/kezelo/kapcsolat-uzenetek"))!;
+  Check(messages.Any(row=>row?["id"]?.ToString()==messageId.ToString()),"WPF MySql.Data: kapcsolatüzenet olvasható");
+  var message=await database.CallAsync("api/kezelo/kapcsolat-uzenetek/"+messageId);
+  Check(message?["targy"]?.ToString()=="Kapcsolati próba" && message?["uzenet"]?.ToString().Contains("ékezetes")==true,"Tárgy és teljes üzenet sértetlen");
+  await Reject(async()=>await database.CallAsync("api/kezelo/kapcsolat-uzenetek/"+messageId,HttpMethod.Delete),"Kapcsolati üzenet törlése tiltott");
+ } finally {
+  using var deleteMessage=new MySqlCommand("DELETE FROM kapcsolat_uzenetek WHERE id=@id",messageConnection);deleteMessage.Parameters.AddWithValue("@id",messageId);await deleteMessage.ExecuteNonQueryAsync();
+ }
+}
 int? created=null;
 var body=new JsonObject { ["nev"]="MySql.Data teszt ' idézőjel",["kategoria"]="signature",["ar"]=12345,["leiras"]="Őrült jó árvíztűrő tükörfúrógép",["kep"]="https://images.example.test/photo.jpg",["kepek"]=new JsonArray("https://images.example.test/photo.jpg","https://images.example.test/second.jpg"),["aktiv"]=1,["nem"]="no" };
 try {

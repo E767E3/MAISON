@@ -216,3 +216,54 @@ dialog::backdrop { background:#0b1c1880; backdrop-filter:blur(5px); }
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation:none!important; transition:none!important; }
 }
+/* Rólunk és kapcsolat – ugyanaz a meleg, szerkesztett arculat. */
+.maison-story { display:grid; grid-template-columns:1fr 1.15fr; gap:60px; padding:45px 0 75px; }
+.maison-story h2 { margin-top:20px; }
+.maison-story p { font-size:.9rem; margin-bottom:22px; }
+.maison-story-panel { background:var(--surface); border:1px solid var(--line); padding:45px; border-radius:24px; margin-bottom:60px; }
+.maison-services { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; padding-bottom:65px; }
+.maison-services article { border:1px solid var(--line); border-radius:20px; background:var(--surface); padding:26px; }
+.maison-services svg { color:var(--gold-text); margin-bottom:25px; }
+.maison-services h3 { font-size:1.9rem; line-height:1.15; }
+.maison-services p { font-size:.8rem; margin-top:18px; }
+.maison-project-note { padding:30px 0 70px; }
+.maison-project-note h3 { font-size:2.5rem; margin:18px 0; }
+.maison-project-note p { max-width:860px; font-size:.85rem; margin-bottom:20px; }
+.contact-layout { display:grid; grid-template-columns:1fr 1.3fr; gap:80px; padding:25px 0 80px; }
+.contact-intro h2 { margin:20px 0 25px; }
+.contact-intro>p { font-size:.86rem; max-width:420px; }
+.contact-info { border-block:1px solid var(--line); padding:28px 0; margin:30px 0; }
+.contact-info>span { font-size:.6rem; letter-spacing:.15em; color:var(--gold-text); }
+.contact-info h3 { margin:14px 0; font-size:2rem; line-height:1.15; }
+.contact-info p { font-size:.85rem; }
+.contact-info small { display:block; font-size:.7rem; color:var(--muted); margin-top:12px; max-width:390px; }
+.contact-form { min-width:0; border:1px solid var(--line); background:var(--surface); padding:35px; border-radius:24px; }
+.contact-form h2 { font-size:2.8rem; margin:14px 0 28px; }
+.contact-form label:not(.checkbox) { display:block; font-size:.76rem; margin-bottom:20px; }
+.contact-form input:not([type=checkbox]),.contact-form textarea { width:100%; display:block; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--text); padding:13px 15px; margin-top:8px; resize:vertical; }
+.contact-form .checkbox { font-size:.72rem; }
+.contact-form .contact-trap { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.contact-field-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.contact-map-section { padding:0 0 80px; }
+.contact-map-section iframe { width:100%; height:440px; border:1px solid var(--line); border-radius:24px; background:var(--surface); }
+.contact-map-section .fine-print { margin-top:15px; }
+@media(min-width:901px) and (max-width:1180px) {
+  #nav { gap:13px; } #nav a { font-size:.68rem; } #header { padding-inline:24px; }
+}
+@media(max-width:900px) {
+  .contact-layout { gap:32px; } .contact-form { padding:25px; }
+  .maison-services { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .maison-story { gap:30px; } .maison-story-panel { padding:30px; }
+}
+@media(max-width:620px) {
+  .contact-layout,.maison-story { grid-template-columns:1fr; gap:28px; }
+  .maison-story { padding:20px 0 45px; }
+  .maison-story-panel { padding:25px; margin-bottom:35px; }
+  .maison-services { grid-template-columns:1fr; gap:15px; padding-bottom:45px; }
+  .maison-services article { padding:25px; }
+  .contact-field-grid { grid-template-columns:1fr; gap:0; }
+  .contact-layout { padding-bottom:50px; } .contact-form { padding:23px; }
+  .contact-form h2 { font-size:2.5rem; } .contact-map-section iframe { height:340px; }
+  .contact-map-section .section-head { flex-direction:column; }
+  .contact-map-section .underlined { max-width:none; }
+}

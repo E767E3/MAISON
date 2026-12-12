@@ -13,7 +13,7 @@ public sealed class DatabaseClient : IDisposable
 {
     private readonly string connectionString;
     private string? sessionHash;
-    private static readonly string[] Tables = { "ingatlanok", "autok", "ruhak", "ekszerek", "csomagok", "erdeklodesek", "demo_rendelesek" };
+    private static readonly string[] Tables = { "ingatlanok", "autok", "ruhak", "ekszerek", "csomagok", "erdeklodesek", "demo_rendelesek", "kapcsolat_uzenetek" };
     public DatabaseClient(string connectionString) => this.connectionString = connectionString;
 
     private static MySqlCommand Command(MySqlConnection connection, MySqlTransaction? transaction, string sql, params object?[] values)
@@ -112,12 +112,12 @@ public sealed class DatabaseClient : IDisposable
                 var sql = table == "csomagok"
                     ? "SELECT c.*,i.kep,i.kepek_json,i.nev AS ingatlan_nev,a.nev AS auto_nev,r.nev AS ruha_nev,e.nev AS ekszer_nev FROM csomagok c JOIN ingatlanok i ON i.id=c.ingatlan_id JOIN autok a ON a.id=c.auto_id JOIN ruhak r ON r.id=c.ruha_id JOIN ekszerek e ON e.id=c.ekszer_id"
                     : "SELECT * FROM `" + table + "`";
-                sql += id > 0 ? " WHERE " + (table == "csomagok" ? "c." : "") + "id=@p0" : " ORDER BY " + (table == "csomagok" ? "c." : "") + "id" + (table is "erdeklodesek" or "demo_rendelesek" ? " DESC LIMIT 200" : "");
+                sql += id > 0 ? " WHERE " + (table == "csomagok" ? "c." : "") + "id=@p0" : " ORDER BY " + (table == "csomagok" ? "c." : "") + "id" + (table is "erdeklodesek" or "demo_rendelesek" or "kapcsolat_uzenetek" ? " DESC LIMIT 200" : "");
                 var rows = await Query(connection, transaction, sql, token, id > 0 ? new object?[] { id } : Array.Empty<object?>());
                 transaction.Commit();
                 return id > 0 ? rows.FirstOrDefault()?.DeepClone() : rows;
             }
-            if (table is "erdeklodesek" or "demo_rendelesek") throw new InvalidOperationException("A mentett kérések csak olvashatók.");
+            if (table is "erdeklodesek" or "demo_rendelesek" or "kapcsolat_uzenetek") throw new InvalidOperationException("A mentett kérések csak olvashatók.");
             if (verb == "DELETE" && id > 0)
             {
                 await Execute(connection, transaction, "DELETE FROM `" + table + "` WHERE id=@p0", token, id);

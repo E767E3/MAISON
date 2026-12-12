@@ -3,3 +3,6 @@ node_modules/
 desktop/**/bin/
 desktop/**/obj/
 desktop/publish/
+
+# Automatikus export átmeneti fájljai
+database/*.tmp

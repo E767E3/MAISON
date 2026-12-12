@@ -48,9 +48,10 @@
       <Button Content="▦    Élménycsomagok" Style="{StaticResource SidebarButton}" Tag="csomagok" Click="Category_Click"/>
       <TextBlock Text="KAPCSOLATOK" Foreground="#84977D" FontSize="9" Margin="13,32,0,12"/>
       <Button Content="✉    Érdeklődések" Style="{StaticResource SidebarButton}" Tag="erdeklodesek" Click="Category_Click"/>
+      <Button Content="✉    Kapcsolat · üzenetek" Style="{StaticResource SidebarButton}" Tag="kapcsolat-uzenetek" Click="Category_Click"/>
       <Button Content="≡    Demó rendelések" Style="{StaticResource SidebarButton}" Tag="demo-rendelesek" Click="Category_Click"/>
      </StackPanel>
-     <StackPanel Grid.Row="2"><Border Background="#263829" CornerRadius="10" Padding="15"><StackPanel><TextBlock Text="Minden kép egy helyen." Foreground="#D9C6A0" FontFamily="Georgia" FontSize="16"/><TextBlock Text="Képlinkek az adatbázisból. Előnézet és galéria közvetlenül itt." Foreground="#9BAB95" FontSize="11" LineHeight="19" Margin="0,9,0,0"/></StackPanel></Border><TextBlock Text="MAISON STUDIO  3.2" Foreground="#74866F" FontSize="9" Margin="8,22,0,0"/></StackPanel>
+     <StackPanel Grid.Row="2"><Border Background="#263829" CornerRadius="10" Padding="15"><StackPanel><TextBlock Text="Minden kép egy helyen." Foreground="#D9C6A0" FontFamily="Georgia" FontSize="16"/><TextBlock Text="Képlinkek az adatbázisból. Előnézet és galéria közvetlenül itt." Foreground="#9BAB95" FontSize="11" LineHeight="19" Margin="0,9,0,0"/></StackPanel></Border><TextBlock Text="MAISON STUDIO  3.4" Foreground="#74866F" FontSize="9" Margin="8,22,0,0"/></StackPanel>
     </Grid>
    </Border>
    <Grid Grid.Column="1" Margin="30,22,30,20">

@@ -27,3 +27,5 @@ A program localhost/loopback adatbázishoz készült, a pénztár továbbra is d
 A teljes forrás a külön WPF-forráscsomagban és a teljes projekt desktop könyvtárában
 található. Visual Studio / .NET 10 SDK szükséges a forrás fordításához;
 a kész Windows-kiadás saját futtatókörnyezetet tartalmaz.
+
+MAISON 3.4: a Kapcsolat · üzenetek menüben a webes kapcsolatfelvételi űrlap üzenetei olvashatók. Frissíts a legutóbbi üzenetekért. Előtte importáld a projekt egyetlen database/maison.sql fájlját.

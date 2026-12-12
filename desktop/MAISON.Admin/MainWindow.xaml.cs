@@ -27,9 +27,9 @@ public partial class MainWindow : Window
     private static readonly Dictionary<string, string> Titles = new() {
         ["ingatlanok"] = "Apartmanok", ["autok"] = "Autók", ["ruhak"] = "Ruhatár",
         ["ekszerek"] = "Ékszerek", ["csomagok"] = "Élménycsomagok",
-        ["erdeklodesek"] = "Érdeklődések", ["demo-rendelesek"] = "Demó rendelések"
+        ["erdeklodesek"] = "Érdeklődések", ["demo-rendelesek"] = "Demó rendelések", ["kapcsolat-uzenetek"] = "Kapcsolat · üzenetek"
     };
-    private bool ReadOnly => table is "erdeklodesek" or "demo-rendelesek";
+    private bool ReadOnly => table is "erdeklodesek" or "demo-rendelesek" or "kapcsolat-uzenetek";
     public MainWindow()
     {
         InitializeComponent();
@@ -78,7 +78,7 @@ public partial class MainWindow : Window
     private void Password_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter && !busy) Login_Click(sender, e); }
     private async Task<JsonArray> FetchTable(string name, bool force, CancellationToken token)
     {
-        var age = TimeSpan.FromSeconds(name is "erdeklodesek" or "demo-rendelesek" ? 20 : 60);
+        var age = TimeSpan.FromSeconds(name is "erdeklodesek" or "demo-rendelesek" or "kapcsolat-uzenetek" ? 20 : 60);
         if (!force && catalogCache.TryGetValue(name, out var cached) && DateTimeOffset.UtcNow - cached.Fetched < age) return cached.Rows;
         var data = (JsonArray)(await api!.CallAsync("api/kezelo/" + name, token: token) ?? new JsonArray());
         catalogCache[name] = (data, DateTimeOffset.UtcNow);
@@ -212,8 +212,8 @@ public partial class MainWindow : Window
     private void BuildRequest(JsonNode? row)
     {
         if (row == null) { AddDetail("RÉSZLETEK", "Válassz egy mentett kérést a listából."); return; }
-        AddDetail("TÍPUS", table == "demo-rendelesek" ? "Demó rendelés · nem fizetés és nem foglalás" : "Érdeklődés · nem végleges foglalás");
-        foreach (var (key, label) in new[] { ("nev", "KAPCSOLATTARTÓ"), ("email", "E-MAIL-CÍM"), ("letrehozva", "LÉTREHOZVA"), ("allapot", "ÁLLAPOT"), ("erkezes", "ÉRKEZÉS"), ("ejszakak", "ÉJSZAKÁK"), ("osszeg", "ÖSSZEG · FT"), ("uzenet", "ÜZENET") }) AddDetail(label, row[key]?.ToString());
+        AddDetail("TÍPUS", table == "kapcsolat-uzenetek" ? "Kapcsolatfelvételi üzenet" : table == "demo-rendelesek" ? "Demó rendelés · nem fizetés és nem foglalás" : "Érdeklődés · nem végleges foglalás");
+        foreach (var (key, label) in new[] { ("nev", "KAPCSOLATTARTÓ"), ("email", "E-MAIL-CÍM"), ("letrehozva", "LÉTREHOZVA"), ("allapot", "ÁLLAPOT"), ("targy", "TÁRGY"), ("erkezes", "ÉRKEZÉS"), ("ejszakak", "ÉJSZAKÁK"), ("osszeg", "ÖSSZEG · FT"), ("uzenet", "ÜZENET") }) AddDetail(label, row[key]?.ToString());
         var options = ParseJson(row["opciok_json"]);
         if (options != null) AddOptions(options);
         if (ParseJson(row["tetelek_json"]) is JsonArray items)
