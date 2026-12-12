@@ -1,4 +1,4 @@
-MAISON STUDIO 3.7 – Windows admin, MySql.Data
+MAISON STUDIO 3.8 – Windows admin, MySql.Data
 
 1. A ZIP teljes tartalmát csomagold ki. Indítsd el a XAMPP MySQL-t.
 2. Másold a db.env.example fájlt db.env néven a MAISON.Admin.exe mellé.
@@ -26,9 +26,15 @@ A db.env helyi konfiguráció, ne add másnak. Frissítéskor őrizd meg.
 A program localhost/loopback adatbázishoz készült. A pénztár és a bevételi összeg demó.
 A kész Windows-kiadás saját futtatókörnyezetet tartalmaz; a forrás fordításához
 Visual Studio / .NET 10 SDK kell. A forrás a külön WPF-forráscsomagban és a
-teljes projekt desktop mappájában található. Részletek: FRISSITES_3_7.md.
+teljes projekt desktop mappájában található. Részletek: FRISSITES_3_8.md.
 
 MAISON 3.7: az ingatlanoknál Medence, Terasz és Garázs Igen/Nem mező is
 szerkeszthető. Az új webes szűrők ezekből dolgoznak. Előtte importáld a
 3.7-es teljes projekt egyetlen database/maison.sql fájlját. A kezdőadatok
 bemutató felszereltségi adatok; saját ingatlannál állítsd be pontosan.
+
+MAISON 3.8: a jobb felső témagomb belépés előtt és után is elérhető.
+A világos krém–mélyzöld és a sötét mélyzöld–arany színek a weboldallal
+egyeznek. A program megjegyzi a választást a helyi Windows-profilban.
+A kollekciócímkék továbbra is szerkeszthetők; a weben a női/férfi
+választók szigorúan ezekből szűrnek. 3.7-ről nincs új SQL-migráció.

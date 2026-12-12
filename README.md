@@ -1,8 +1,14 @@
-# MAISON 3.7
+# MAISON 3.8
 
 Magyar iskolai projekt: apartman, autó, ruházat és ékszer egy élménycsomagban. Frontend: HTML/CSS/JavaScript a public mappában. Backend: Node.js, Express, dotenv, mysql2, bcrypt. Admin: külön C# WPF program közvetlen MySql.Data adatkezeléssel.
 
 A pénztár demó: pénzlevonást és valódi kapacitásfoglalást nem indít.
+
+## Újdonságok a 3.8-ban
+
+Vendégenként szigorúan női/férfi ruházat- és ékszerszűrés, nemváltáskor a nem megfelelő választás törlése, kosárszerkesztéssel és vendégmásolással együtt. A szerver is ellenőrzi a kollekciót. A WPF a frontend krém–mélyzöld–arany palettájával vált világos/sötét mód között, a választást helyben megjegyzi.
+
+Frissítés: [FRISSITES_3_8.md](FRISSITES_3_8.md). 3.7-ről nincs új SQL-migráció; az új szervert, frontendet és a teljes WPF-csomagot is másold be. Saját `.env` és `db.env` megőrzendő. Új teszt: `npm run test:wardrobe`.
 
 ## Újdonságok a 3.7-ben
 

@@ -11,13 +11,15 @@ async function call(url,method='GET',body,cookie){const r=await fetch(base+url,{
   for(const email of emails)assert.equal((await call('/api/regisztracio','POST',{nev:'Comfort Teszt',email,jelszo:'MaisonTest123!'})).status,201);
   const a=await call('/api/bejelentkezes','POST',{email:emails[0],jelszo:'MaisonTest123!'}),b=await call('/api/bejelentkezes','POST',{email:emails[1],jelszo:'MaisonTest123!'});
   const catalog=(await call('/api/katalogus')).json.data,p=catalog.csomagok.find(x=>x.slug==='city')||catalog.csomagok[0];
-  const body={csomag_id:p.id,erkezes:'2027-10-04',ejszakak:2,vendegszam:2,vendegek:['ferfi','no'],utazas:'transzfer',jarat:'W6 1234',vendeg_ruhazat:[{ruha_id:p.ruha_id,ekszer_id:p.ekszer_id,meret:'L'},{ruha_id:p.ruha_id,ekszer_id:p.ekszer_id,meret:'S'}]};
+  const pick=(type,gender)=>catalog.tetelek.find(x=>x.tipus===type&&x.nem===gender).id;
+  const man={ruha_id:pick('style','ferfi'),ekszer_id:pick('jewel','ferfi'),meret:'L'},woman={ruha_id:pick('style','no'),ekszer_id:pick('jewel','no'),meret:'S'};
+  const body={csomag_id:p.id,erkezes:'2027-10-04',ejszakak:2,vendegszam:2,vendegek:['ferfi','no'],utazas:'transzfer',jarat:'W6 1234',vendeg_ruhazat:[man,woman]};
   let r=await call('/api/kosar','POST',body,a.cookie);assert.equal(r.status,201);const id=r.json.data.id;
   check((await call('/api/kosar/'+id)).status===401,'Szerkesztéshez belépés kell');
   check((await call('/api/kosar/'+id,'GET',undefined,b.cookie)).status===404,'Más kosártételét nem lehet betölteni');
   r=await call('/api/kosar/'+id,'GET',undefined,a.cookie);check(r.json.data.valasztas.vendeg_ruhazat[1].meret==='S'&&r.json.data.valasztas.jarat==='W6 1234','A teljes vendég- és reptéri választás visszatöltődik');
   check((await call('/api/kosar/'+id,'PUT',{...body,ejszakak:3},b.cookie)).status===404,'Más kosártételét nem lehet módosítani');
-  const update={...body,ejszakak:3,vendegek:['no','ferfi'],utazas:'repteri_auto',jarat:'W6 9876',osszeg:1};r=await call('/api/kosar/'+id,'PUT',update,a.cookie);
+  const update={...body,ejszakak:3,vendegek:['no','ferfi'],vendeg_ruhazat:[woman,man],utazas:'repteri_auto',jarat:'W6 9876',osszeg:1};r=await call('/api/kosar/'+id,'PUT',update,a.cookie);
   check(r.status===200&&r.json.data.id===id&&r.json.data.ajanlat.osszeg>1,'Ugyanaz a rekord frissül, szerveres árral');
   let cart=(await call('/api/kosar','GET',undefined,a.cookie)).json.data;
   check(cart.tetelek.length===1&&cart.tetelek[0].ajanlat.ejszakak===3,'Nincs duplikált kosártétel');

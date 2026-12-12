@@ -115,7 +115,8 @@ async function main() {
     .toISOString()
     .slice(0, 10);
   window.document.getElementById("detail-date").dispatchEvent(new window.Event("change", {bubbles:true}));
-  window.document.querySelectorAll("[data-guest-gender]").forEach((el,i)=>el.value=i%2 ? "no" : "ferfi");
+  window.document.querySelectorAll("[data-guest-gender]").forEach((el,i)=>{el.value=i%2 ? "no" : "ferfi";el.dispatchEvent(new window.Event("change",{bubbles:true}));});
+  window.document.querySelectorAll("[data-guest-clothes],[data-guest-jewel]").forEach(el=>{el.selectedIndex=1;el.dispatchEvent(new window.Event("change",{bubbles:true}));});
   window.document.querySelector("[data-book]").click();
   await waitFor(() => window.document.getElementById("request-form"));
   check(
@@ -148,6 +149,7 @@ async function main() {
   people[0].value = 'ferfi'; people[1].value = 'no';
   const guestCount=window.document.getElementById('custom-guests');guestCount.value=1;guestCount.dispatchEvent(new window.Event('change',{bubbles:true}));
   check(window.document.querySelector('[data-guest-gender]').value==='ferfi', "Vendégszám változásakor a megmaradó választás nem vész el");
+  window.document.querySelector('[data-guest-gender]').value='';
   const genderFilter=window.document.querySelector('[data-wardrobe-gender="style"]');genderFilter.value='no';genderFilter.dispatchEvent(new window.Event('change',{bubbles:true}));
   const shown=[...window.document.querySelectorAll('[data-collection="style"] .option-with-gallery')].filter(el=>!el.hidden);
   check(shown.length>0 && shown.every(el=>['no','uniszex'].includes(el.dataset.gender)), "Női ruhaszűrő kizárja a férfikollekciókat");

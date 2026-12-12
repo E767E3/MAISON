@@ -33,8 +33,9 @@ function renderWardrobes(prefix,syncBase=false){
   if(!box){box=document.createElement('div');box.className='guest-wardrobe';label.after(box);box.dataset.person=i;}
   let value=previous[i]||{...base,meret:'M'};
   if(syncBase&&i===0)value={...value,...base};
-  const options=(key,id)=>(CUSTOM[key].some(o=>o.id===Number(id))?'':'<option value="" selected>Válassz…</option>')+CUSTOM[key].map(o=>`<option value="${o.id}" ${Number(id)===o.id?'selected':''}>${o.name} · ${money(o.price)}/éj</option>`).join('');
-  box.innerHTML=`<label>Ruházat<select data-guest-clothes aria-label="${i+1}. vendég ruházata">${options('style',value.ruha_id)}</select></label><label>Méret<select data-guest-size aria-label="${i+1}. vendég ruhamérete">${wardrobeSizes.map(size=>`<option ${size===value.meret?'selected':''}>${size}</option>`).join('')}</select></label><label>Ékszer<select data-guest-jewel aria-label="${i+1}. vendég ékszere">${options('jewel',value.ekszer_id)}</select></label>`;
+  const selectedGender=gender.value;
+  const options=(key,id)=>{const list=['no','ferfi'].includes(selectedGender)?CUSTOM[key].filter(o=>o.gender===selectedGender):[];return (list.some(o=>o.id===Number(id))?'':'<option value="" selected>'+(!selectedGender?'Előbb válassz nemet':'Válassz…')+'</option>')+list.map(o=>`<option value="${o.id}" ${Number(id)===o.id?'selected':''}>${o.name} · ${money(o.price)}/éj</option>`).join('')};
+  box.innerHTML=`<label>Ruházat<select required ${!selectedGender?'disabled':''} data-guest-clothes aria-label="${i+1}. vendég ruházata">${options('style',value.ruha_id)}</select></label><label>Méret<select data-guest-size aria-label="${i+1}. vendég ruhamérete">${wardrobeSizes.map(size=>`<option ${size===value.meret?'selected':''}>${size}</option>`).join('')}</select></label><label>Ékszer<select required ${!selectedGender?'disabled':''} data-guest-jewel aria-label="${i+1}. vendég ékszere">${options('jewel',value.ekszer_id)}</select></label>`;
  });
  host._wardrobes=selectedWardrobes(prefix);refreshJourneyPrice(prefix);if(typeof enhanceGuests==='function')enhanceGuests(prefix);
 }
@@ -143,7 +144,8 @@ async function initJourney(){
 }
 document.addEventListener('change',event=>{
  const el=event.target;const box=el.closest('.guest-wardrobe');
- if(box){const host=box.closest('[id$="-people"]');host._wardrobes=selectedWardrobes(host.id.split('-')[0]);refreshJourneyPrice(host.id.split('-')[0]);}
+ if(el.matches('[data-guest-gender]')){const host=el.closest('[id$="-people"]');const prefix=host.id.split('-')[0];host._wardrobes=selectedWardrobes(prefix);renderWardrobes(prefix);if(typeof filterWardrobe==='function'&&prefix==='custom'){filterWardrobe('style');filterWardrobe('jewel');}}
+ if(box){const host=box.closest('[id$="-people"]');const prefix=host.id.split('-')[0];host._wardrobes=selectedWardrobes(prefix);if(typeof syncGuestBase==='function')syncGuestBase(prefix);refreshJourneyPrice(prefix);}
  const prefix=el.id.startsWith('custom-')?'custom':el.id.startsWith('detail-')?'detail':null;
  if(prefix&&document.getElementById(prefix+'-people')){refreshJourneyPrice(prefix);if(el.id.endsWith('-date')){const month=document.querySelector(`#${prefix}-calendar [data-calendar-month]`);if(month)month.value=el.value.slice(0,7);loadAvailability(prefix);}}
  if(el.matches('[data-calendar-month]'))loadAvailability(el.closest('.availability-calendar').id.split('-')[0]);

@@ -60,9 +60,9 @@ function enhanceGuests(prefix){
    if(i){const copy=document.createElement('button');copy.type='button';copy.className='text-button comfort-copy';copy.dataset.copyGuest=i;copy.textContent='Az előző vendég választásainak másolása';guest.append(copy);}
   }
   const size=guest.querySelector('[data-guest-size]')?.value||'',jewel=CUSTOM.jewel.find(x=>x.id===Number(guest.querySelector('[data-guest-jewel]')?.value));
-  const ready=!!gender.value;guest.classList.toggle('guest-incomplete',!ready);
+  const ready=!!gender.value&&!!guest.querySelector('[data-guest-clothes]')?.value&&!!guest.querySelector('[data-guest-jewel]')?.value;guest.classList.toggle('guest-incomplete',!ready);
   guest.querySelectorAll('select').forEach(el=>el.required=true);
-  guest.querySelector('summary').innerHTML=`<strong>${i+1}. <span>vendég</span></strong><span>${ready?comfortT(gender.value==='no'?'Nő':'Férfi')+' · '+escapeHtml(size)+' · '+(jewel?.name||''):comfortT('Még hiányzik a nem kiválasztása')}</span><span class="guest-state">${ready?'✓':comfortT('Hiányos')}</span>`;
+  guest.querySelector('summary').innerHTML=`<strong>${i+1}. <span>vendég</span></strong><span>${ready?comfortT(gender.value==='no'?'Nő':'Férfi')+' · '+escapeHtml(size)+' · '+(jewel?.name||''):comfortT(gender.value?'Válassz megfelelő ruhát és ékszert':'Még hiányzik a nem kiválasztása')}</span><span class="guest-state">${ready?'✓':comfortT('Hiányos')}</span>`;
  });
 }
 function comfortAttachWizard(prefix){
@@ -130,8 +130,9 @@ function refreshComfortPrice(){
  const pkg=PACKAGES.find(p=>p.id===new URLSearchParams(location.search).get('id'));
  const correction=prefix==='detail'?pkg.price-assets-item('style').price-item('jewel').price:0;
  const base=assets+wardrobe+correction,fee=prefix==='custom'?Math.round(base*.1):0,travel=selectedTravelFee(prefix),total=(base+fee)*nights+travel;
+ const complete=people.length===Number(selection.vendegszam)&&people.every(w=>w.ruha_id>0&&w.ekszer_id>0)&&selection.vendegek.every(g=>['no','ferfi'].includes(g));
  const line=(label,n)=>`<div class="price-line"><span>${label}</span><span>${money(n)}</span></div>`;
- host.innerHTML=`<span class="eyebrow">MINDEN RÉSZLET SZÁMÍT</span><h2>Az élmény <em>ára.</em></h2><div class="comfort-price-nights">${nights} <span>éjszaka</span> · ${selection.vendegszam} <span>vendég</span></div>${line('Apartman / éj',item('stay').price)}${line('Autó / éj',item('car').price)}${people.map((w,i)=>line(`${i+1}. <span>vendég ruházata és ékszere / éj</span>`,(CUSTOM.style.find(x=>x.id===w.ruha_id)?.price||0)+(CUSTOM.jewel.find(x=>x.id===w.ekszer_id)?.price||0))).join('')}${correction?line('Csomagár korrekciója / éj',correction):''}${line('Személyre szabás / éj',fee)}${line('Egyszeri reptéri szolgáltatás',travel)}<div class="price-line total"><span>Teljes időszak</span><strong>${money(total)}</strong></div><p class="fine-print">Tájékoztató összeg. Mentéskor az aktuális árat és elérhetőséget a szerver is ellenőrzi.</p>`;
+ host.innerHTML=`<span class="eyebrow">MINDEN RÉSZLET SZÁMÍT</span><h2>Az élmény <em>ára.</em></h2><div class="comfort-price-nights">${nights} <span>éjszaka</span> · ${selection.vendegszam} <span>vendég</span></div>${line('Apartman / éj',item('stay').price)}${line('Autó / éj',item('car').price)}${people.map((w,i)=>line(`${i+1}. <span>vendég ruházata és ékszere / éj</span>`,(CUSTOM.style.find(x=>x.id===w.ruha_id)?.price||0)+(CUSTOM.jewel.find(x=>x.id===w.ekszer_id)?.price||0))).join('')}${correction?line('Csomagár korrekciója / éj',correction):''}${line('Személyre szabás / éj',fee)}${line('Egyszeri reptéri szolgáltatás',travel)}<div class="price-line total"><span>Teljes időszak</span><strong>${complete?money(total):'—'}</strong></div>${!complete?'<p class="fine-print" role="status">A pontos árhoz minden vendégnek válassz nemet, ruházatot és ékszert.</p>':''}<p class="fine-print">Tájékoztató összeg. Mentéskor az aktuális árat és elérhetőséget a szerver is ellenőrzi.</p>`;
  document.querySelectorAll('.option-with-gallery').forEach(box=>{
   const radio=box.querySelector('input'),key=radio?.name;if(!key)return;
   const candidate=CUSTOM[key][Number(radio.value)],first=people[0];
@@ -141,7 +142,8 @@ function refreshComfortPrice(){
   let badge=box.querySelector('.comfort-price-delta');if(!badge){badge=document.createElement('span');badge.className='comfort-price-delta';box.querySelector('.option div').append(badge)}
   badge.textContent=delta===0?comfortT('Jelenlegi árhoz képest változatlan'):(delta>0?'+':'−')+money(Math.abs(delta))+comfortT(' / éj a teljes napi díjban');
  });
- const review=document.getElementById('comfort-final-review');if(review)review.innerHTML=`<h3>A választásotok egy helyen</h3><p>${escapeHtml(selection.erkezes)} – ${escapeHtml(plusDays(selection.erkezes,nights))}</p><p>${['stay','car'].map(k=>item(k).name).join(' · ')}</p>${wardrobeSummary({vendeg_ruhazat:people.map(w=>({...w,ruha_nev:CUSTOM.style.find(x=>x.id===w.ruha_id)?.name,ekszer_nev:CUSTOM.jewel.find(x=>x.id===w.ekszer_id)?.name}))})}<p class="fine-print">A jobb oldali árösszesítő minden vendég választását tartalmazza.</p>`;
+ const mobile=document.getElementById('mobile-journey-total');if(mobile&&!complete)mobile.textContent='—';
+ const review=document.getElementById('comfort-final-review');if(review)review.innerHTML=`<h3>A választásotok egy helyen</h3><p>${escapeHtml(selection.erkezes)} – ${escapeHtml(plusDays(selection.erkezes,nights))}</p><p>${['stay','car'].map(k=>item(k).name).join(' · ')}</p>${wardrobeSummary({vendeg_ruhazat:people.map(w=>({...w,ruha_nev:CUSTOM.style.find(x=>x.id===w.ruha_id)?.name||'Választásra vár',ekszer_nev:CUSTOM.jewel.find(x=>x.id===w.ekszer_id)?.name||'Választásra vár'}))})}<p class="fine-print">A jobb oldali árösszesítő minden vendég választását tartalmazza.</p>`;
 }
 function comfortRestoreSelection(selection){
  const prefix=comfortPrefix;if(!prefix)return;
@@ -153,8 +155,8 @@ function comfortRestoreSelection(selection){
  const days=document.getElementById(prefix+'-days');if(days.tagName==='SELECT'&&![...days.options].some(o=>Number(o.value)===Number(selection.ejszakak)))days.add(new Option(selection.ejszakak+' éjszaka',selection.ejszakak));days.value=selection.ejszakak;
  if(prefix==='custom')config.days=Number(selection.ejszakak);
  const guests=document.getElementById(prefix+'-guests');if(prefix==='custom')guests.max=CUSTOM.stay[config.stay].capacity;guests.value=selection.vendegszam;
- const host=document.getElementById(prefix+'-people');host._wardrobes=selection.vendeg_ruhazat||[];renderPeople(prefix);
- host.querySelectorAll('[data-guest-gender]').forEach((el,i)=>el.value=selection.vendegek?.[i]||'');renderWardrobes(prefix);
+ const host=document.getElementById(prefix+'-people');renderPeople(prefix);
+ host.querySelectorAll('[data-guest-gender]').forEach((el,i)=>el.value=selection.vendegek?.[i]||'');host._wardrobes=selection.vendeg_ruhazat||[];renderWardrobes(prefix);
  host.querySelectorAll('.guest-wardrobe').forEach((box,i)=>{
   const w=selection.vendeg_ruhazat?.[i];if(!w)return;
   for(const [key,column,attr]of [['style','ruha_id','clothes'],['jewel','ekszer_id','jewel']])if(!CUSTOM[key].some(x=>x.id===Number(w[column]))){box.querySelector('[data-guest-'+attr+']').value='';missing=true;}
@@ -162,6 +164,7 @@ function comfortRestoreSelection(selection){
  document.getElementById(prefix+'-travel').value=selection.utazas||'nincs';document.getElementById(prefix+'-flight').value=selection.jarat||'';document.getElementById(prefix+'-flight-wrap').hidden=!selection.utazas||selection.utazas==='nincs';
  syncDeparture(prefix);if(prefix==='custom')updateConfig();refreshJourneyPrice(prefix);enhanceGuests(prefix);
  const month=document.querySelector('#'+prefix+'-calendar [data-calendar-month]');if(month){month.value=selection.erkezes.slice(0,7);loadAvailability(prefix)}
+ if(prefix==='custom'){syncGuestBase(prefix);filterWardrobe('style');filterWardrobe('jewel');}
  if(missing)toast('Egy korábbi tétel már nem elérhető. Válassz helyette új tételt az összeállítóban.');
 }
 async function showComfortAlternatives(){
@@ -242,8 +245,9 @@ document.addEventListener('click',async event=>{
  }
  if(b.hasAttribute('data-copy-guest')){
   const rows=[...document.querySelectorAll('#'+comfortPrefix+'-people .comfort-guest')],index=Number(b.dataset.copyGuest),source=rows[index-1],dest=rows[index];
-  for(const key of ['gender','clothes','size','jewel'])dest.querySelector('[data-guest-'+key+']').value=source.querySelector('[data-guest-'+key+']').value;
-  dest.querySelectorAll('select').forEach(el=>{if(el.dataset.comfortTouched)comfortFieldError(el)});dest.open=true;const host=document.getElementById(comfortPrefix+'-people');host._wardrobes=selectedWardrobes(comfortPrefix);enhanceGuests(comfortPrefix);refreshJourneyPrice(comfortPrefix);toast('Vendégválasztások átmásolva.');
+  const choices=selectedWardrobes(comfortPrefix);dest.querySelector('[data-guest-gender]').value=source.querySelector('[data-guest-gender]').value;choices[index]={...choices[index-1]};
+  const host=document.getElementById(comfortPrefix+'-people');host._wardrobes=choices;renderWardrobes(comfortPrefix);dest.open=true;
+  dest.querySelectorAll('select').forEach(el=>{if(el.dataset.comfortTouched)comfortFieldError(el)});refreshJourneyPrice(comfortPrefix);toast('Vendégválasztások átmásolva.');
  }
  if(b.id==='comfort-find-alternatives')await showComfortAlternatives();
  if(b.dataset.alternativeDate){document.getElementById(comfortPrefix+'-date').value=b.dataset.alternativeDate;syncDeparture(comfortPrefix);document.getElementById(comfortPrefix+'-date').dispatchEvent(new Event('change',{bubbles:true}));showComfortStep(0);toast('Új időpont kiválasztva. A többi választás megmaradt.');}
@@ -300,3 +304,9 @@ document.addEventListener('keydown',event=>{
  if(!document.getElementById('comfort-lightbox')?.open)return;
  if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();comfortMoveLightbox(event.key==='ArrowRight'?1:-1);}
 });
+
+function syncGuestBase(prefix){
+ if(prefix!=='custom')return;const first=selectedWardrobes(prefix)[0];if(!first)return;
+ for(const [key,column]of [['style','ruha_id'],['jewel','ekszer_id']]){const index=CUSTOM[key].findIndex(x=>x.id===first[column]);if(index>=0){config[key]=index;document.querySelector(`.option input[name="${key}"][value="${index}"]`).checked=true;}}
+ updateConfig();
+}

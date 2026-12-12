@@ -12,9 +12,13 @@ const call=async(url,method='GET',body,cookie)=>{const r=await fetch(base+url,{m
   for(const email of [emailA,emailB]){const r=await call('/api/regisztracio','POST',{nev:'Integrációs Teszt',email,jelszo:'MaisonTest123!'});assert.equal(r.status,201);}
   const a=await call('/api/bejelentkezes','POST',{email:emailA,jelszo:'MaisonTest123!'}),b=await call('/api/bejelentkezes','POST',{email:emailB,jelszo:'MaisonTest123!'});check(a.status===200&&b.status===200,'Két külön fiók belép');
   const date=new Date();date.setUTCDate(date.getUTCDate()+70);const arrival=date.toISOString().slice(0,10),end=new Date(date);end.setUTCDate(end.getUTCDate()+2);
-  const body={csomag_id:1,erkezes:arrival,ejszakak:2,vendegszam:2,vendegek:['ferfi','no'],vendeg_ruhazat:[{ruha_id:1,ekszer_id:1,meret:'L'},{ruha_id:13,ekszer_id:13,meret:'S'}]};
+  const catalog=(await call('/api/katalogus')).json.data,p=catalog.csomagok.find(x=>x.id===1);
+  const choose=(type,gender)=>catalog.tetelek.find(x=>x.tipus===type&&x.nem===gender);
+  const manC=choose('style','ferfi'),manJ=choose('jewel','ferfi'),womanC=choose('style','no'),womanJ=choose('jewel','no');
+  const body={csomag_id:1,erkezes:arrival,ejszakak:2,vendegszam:2,vendegek:['ferfi','no'],vendeg_ruhazat:[{ruha_id:manC.id,ekszer_id:manJ.id,meret:'L'},{ruha_id:womanC.id,ekszer_id:womanJ.id,meret:'S'}]};
   let r=await call('/api/arak','POST',body);check(r.status===200,'Vendégenként eltérő ruházat és méret elfogadva');const quote=r.json.data;
-  const [[c]]=await db.query('SELECT (SELECT ar FROM ruhak WHERE id=13)+(SELECT ar FROM ekszerek WHERE id=13) AS extra');check(quote.osszeg===(149000+c.extra)*2,'A második vendég ruhája és ékszere beépül az árba');
+  const originalWardrobe=catalog.tetelek.find(x=>x.tipus==='style'&&x.id===p.ruha_id).ar+catalog.tetelek.find(x=>x.tipus==='jewel'&&x.id===p.ekszer_id).ar;
+  check(quote.osszeg===(p.ar-originalWardrobe+manC.ar+manJ.ar+womanC.ar+womanJ.ar)*2,'A második vendég ruhája és ékszere beépül az árba');
   check((await call('/api/arak','POST',{...body,vendeg_ruhazat:[body.vendeg_ruhazat[0]]})).status===400,'Hibás ruházatdarabszám elutasítva');
   check((await call('/api/arak','POST',{...body,vendeg_ruhazat:[{...body.vendeg_ruhazat[0],meret:'TILTOTT'},body.vendeg_ruhazat[1]]})).status===400,'Hibás méret elutasítva');
   const saved=await call('/api/mentett-elmenyek','POST',{nev:'Teszt hétvége',valasztas:body},a.cookie);check(saved.status===201,'Névvel mentett saját összeállítás');

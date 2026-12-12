@@ -5,6 +5,7 @@
  let dictionary={},reverse={},custom={};const originals=new WeakMap(),attributeOriginals=new WeakMap();let scheduled=false,titleState;
  window.registerMaisonTranslations=(hu,en)=>{custom[hu]=en;dictionary[hu]=en;reverse[en]=hu;};
  const patterns=[
+  [/^(\d+)\. vendég: a kiválasztott nemhez tartozó ruhát és ékszert válassz\.$/,n=>`Guest ${n}: choose clothes and jewellery matching the selected gender.`],
   [/^A megengedett legnagyobb érték: (.+)\.$/,n=>`The maximum allowed value is ${n}.`],
   [/^A megengedett legkisebb érték: (.+)\.$/,n=>`The minimum allowed value is ${n}.`],
   [/^(\d+) \/ 4 · (.+)$/,(n,title)=>`${n} / 4 · ${dictionary[title]||title}`],

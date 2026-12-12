@@ -717,6 +717,11 @@
     "válogatott élmény": "curated experiences",
     "éjszaka": "nights",
     "éj": "night",
-    "/ éj a teljes napi díjban": "/ night in the total daily rate"
+    "/ éj a teljes napi díjban": "/ night in the total daily rate",
+    "Előbb válassz nemet": "Select a gender first",
+    "Válassz megfelelő ruhát és ékszert": "Choose matching clothes and jewellery",
+    "A pontos árhoz minden vendégnek válassz nemet, ruházatot és ékszert.": "Choose a gender, wardrobe and jewellery for every guest to see the full price.",
+    "Választásra vár": "Selection needed",
+    "A képes kollekció az első vendég nemét követi. A többi vendég ruháját és ékszerét a saját vendégkártyáján választhatod ki.": "The visual collection follows the first guest’s gender. Choose clothes and jewellery for other guests in their own guest cards."
   }
 }

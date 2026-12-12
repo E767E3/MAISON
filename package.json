@@ -1,6 +1,6 @@
 {
   "name": "maison-mysql",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "description": "MAISON - Express, dotenv, XAMPP MySQL és public frontend",
   "main": "server.js",
   "scripts": {
@@ -23,7 +23,8 @@
     "db:export": "node scripts/export-db.js",
     "test:experience": "node tests/experience-integration.js",
     "test:salon": "node tests/salon-integration.js",
-    "test:comfort": "node tests/comfort-integration.js"
+    "test:comfort": "node tests/comfort-integration.js",
+    "test:wardrobe": "node tests/wardrobe-integration.js"
   },
   "keywords": [],
   "author": "",
@@ -44,7 +45,9 @@
     "jsdom": "^26.1.0"
   },
   "allowScripts": {
+    "bcrypt@6.0.0": true,
     "crypto-js@4.2.0": true,
-    "jpeg-exif@1.1.4": true
+    "jpeg-exif@1.1.4": true,
+    "whatwg-encoding@3.1.1": true
   }
 }

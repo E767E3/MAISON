@@ -33,6 +33,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ThemeManager.Changed += UpdateThemeButton;
+        Closed += (_, _) => ThemeManager.Changed -= UpdateThemeButton;
+        UpdateThemeButton();
         DatabaseConfig.Text = System.IO.Path.Combine(AppContext.BaseDirectory, "db.env");
         previewDelay.Tick += (_, _) => { previewDelay.Stop(); UpdateGalleryFromFields(); };
     }
@@ -200,7 +203,7 @@ public partial class MainWindow : Window
                 if (table is "ruhak" or "ekszerek") AddChoice("nem", "KOLLEKCIÓ", new Dictionary<string, string> { ["ferfi"] = "Férfi", ["no"] = "Női", ["uniszex"] = "Uniszex" }, Get("nem", "uniszex"));
                 AddText("kep", "BORÍTÓKÉP · TELJES HTTP/HTTPS LINK", Get("kep"));
                 AddText("kepek", "GALÉRIA · SORONKÉNT EGY KÉPLINK, MAX. 20", string.Join(Environment.NewLine, GalleryLinks.FromRow(row)), true);
-                Editor.Children.Add(new TextBlock { Text = "Az előnézet gépelés után frissül. A képek internetes linkekről töltődnek.", Foreground = (System.Windows.Media.Brush)FindResource("Muted"), FontSize = 10, Margin = new Thickness(0, -6, 0, 17) });
+                var imageNote=new TextBlock { Text = "Az előnézet gépelés után frissül. A képek internetes linkekről töltődnek.", FontSize = 10, Margin = new Thickness(0, -6, 0, 17) };imageNote.SetResourceReference(TextBlock.ForegroundProperty,"MutedBrush");Editor.Children.Add(imageNote);
             }
             AddText("leiras", "MAGYAR LEÍRÁS", Get("leiras"), true);
             AddText("leiras_en", "ANGOL LEÍRÁS · OPCIONÁLIS", Get("leiras_en"), true);

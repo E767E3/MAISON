@@ -10,14 +10,16 @@ async function enhanceQuote(body,data,db) {
  if(body.vendeg_ruhazat!==undefined) {
   const people=body.vendeg_ruhazat;
   if(!Array.isArray(people)||people.length!==data.opciok.vendegszam||people.some(p=>!p||!Number.isInteger(Number(p.ruha_id))||Number(p.ruha_id)<1||!Number.isInteger(Number(p.ekszer_id))||Number(p.ekszer_id)<1||!sizes.includes(p.meret)))throw error('Minden vendéghez ruhát, méretet és ékszert válassz.');
-  const clothes=await query(db,'SELECT id,nev,ar FROM ruhak WHERE aktiv=1');
-  const jewels=await query(db,'SELECT id,nev,ar FROM ekszerek WHERE aktiv=1');
+  const clothes=await query(db,'SELECT id,nev,ar,nem FROM ruhak WHERE aktiv=1');
+  const jewels=await query(db,'SELECT id,nev,ar,nem FROM ekszerek WHERE aktiv=1');
   const baseC=clothes.find(r=>r.id===Number(data.ruha_id)),baseJ=jewels.find(r=>r.id===Number(data.ekszer_id));
   if(!baseC||!baseJ)throw error('A csomag ruházata már nem elérhető.',409);
   let cost=0;
-  data.opciok.vendeg_ruhazat=people.map(p=>{
+  data.opciok.vendeg_ruhazat=people.map((p,index)=>{
    const c=clothes.find(r=>r.id===Number(p.ruha_id)),j=jewels.find(r=>r.id===Number(p.ekszer_id));
    if(!c||!j)throw error('Egy vendég ruhája vagy ékszere már nem elérhető.',409);
+   const gender=data.opciok.vendegek[index];
+   if(['no','ferfi'].includes(gender)&&(c.nem!==gender||j.nem!==gender))throw error(`${index+1}. vendég: a kiválasztott nemhez tartozó ruhát és ékszert válassz.`);
    cost+=Number(c.ar)+Number(j.ar);
    return {ruha_id:c.id,ekszer_id:j.id,meret:p.meret,ruha_nev:c.nev,ekszer_nev:j.nev};
   });

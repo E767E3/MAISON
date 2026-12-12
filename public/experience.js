@@ -19,14 +19,17 @@ function showToast(message, type = 'success', duration = 3500) {
   setTimeout(() => toast.remove(), duration);
 }
 function wardrobeFilters(key) {
-  return `<div class="wardrobe-filters" data-filter-group="${key}"><label>Kollekció<select data-wardrobe-gender="${key}"><option value="all">Mindegyik</option><option value="ferfi">Férfi</option><option value="no">Női</option><option value="uniszex">Uniszex</option></select></label><label>Keresés<input type="search" data-wardrobe-search="${key}" placeholder="Név alapján…" maxlength="150"></label><p class="fine-print" data-wardrobe-count="${key}" aria-live="polite">${CUSTOM[key].length} választható összeállítás</p><p class="fine-print">A galériák valós fotókból álló stílusinspirációk; nem ugyanazon termék különböző nézetei. A szűrés a találatokat módosítja. A kiválasztott összeállítás az összesítőben látható; új választásig megmarad.</p></div>`;
+  return `<div class="wardrobe-filters" data-filter-group="${key}"><label>Kollekció<select data-wardrobe-gender="${key}"><option value="all">Mindegyik</option><option value="ferfi">Férfi</option><option value="no">Női</option><option value="uniszex">Uniszex</option></select></label><label>Keresés<input type="search" data-wardrobe-search="${key}" placeholder="Név alapján…" maxlength="150"></label><p class="fine-print" data-wardrobe-count="${key}" aria-live="polite">${CUSTOM[key].length} választható összeállítás</p><p class="fine-print">A képes kollekció az első vendég nemét követi. A többi vendég ruháját és ékszerét a saját vendégkártyáján választhatod ki.</p><p class="fine-print">A galériák valós fotókból álló stílusinspirációk; nem ugyanazon termék különböző nézetei. A szűrés a találatokat módosítja. A kiválasztott összeállítás az összesítőben látható; új választásig megmarad.</p></div>`;
 }
 function filterWardrobe(key) {
-  const gender = document.querySelector(`[data-wardrobe-gender="${key}"]`)?.value || 'all';
+  const dropdown=document.querySelector(`[data-wardrobe-gender="${key}"]`);if(!dropdown)return;
+  const person=document.querySelector('#custom-people [data-guest-gender]')?.value;
+  dropdown.disabled=['no','ferfi'].includes(person);if(dropdown.disabled)dropdown.value=person;
+  const gender = dropdown.value || 'all';
   const search = (document.querySelector(`[data-wardrobe-search="${key}"]`)?.value || '').trim().toLocaleLowerCase('hu-HU');
   let count = 0;
   document.querySelectorAll(`[data-collection="${key}"] .option-with-gallery`).forEach(card => {
-    const matches = (gender === 'all' || card.dataset.gender === gender || (gender !== 'uniszex' && card.dataset.gender === 'uniszex')) && card.dataset.search.includes(search);
+    const matches = (gender === 'all' || card.dataset.gender === gender) && card.dataset.search.includes(search);
     card.hidden = !matches; if (matches) count++;
   });
   document.querySelector(`[data-wardrobe-count="${key}"]`).textContent = count ? `${count} találat` : 'Nincs találat. Válassz másik szűrőt.';
