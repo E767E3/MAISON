@@ -12,6 +12,7 @@ function literal(value) {
     if (!Number.isFinite(value)) throw Error('Nem exportálható szám.');
     return String(value);
   }
+  if (typeof value === 'object') return mysql.escape(JSON.stringify(value));
   return mysql.escape(String(value));
 }
 function insert(table, rows, columns) {

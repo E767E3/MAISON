@@ -29,3 +29,5 @@ található. Visual Studio / .NET 10 SDK szükséges a forrás fordításához;
 a kész Windows-kiadás saját futtatókörnyezetet tartalmaz.
 
 MAISON 3.4: a Kapcsolat · üzenetek menüben a webes kapcsolatfelvételi űrlap üzenetei olvashatók. Frissíts a legutóbbi üzenetekért. Előtte importáld a projekt egyetlen database/maison.sql fájlját.
+
+MAISON 3.5: a Demó rendelések részleteinél állapot menthető. A Kapcsolat · üzenetek részben válaszolhatsz a felhasználónak; belépve küldött üzenet esetén a válasz a saját fiókjában látható. A database/maison.sql új verzióját importáld; lásd FRISSITES_3_5.md.

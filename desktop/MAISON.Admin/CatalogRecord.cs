@@ -11,7 +11,8 @@ public sealed class CatalogRecord
     public string Subtitle => Data["helyszin"]?.ToString() ?? Data["email"]?.ToString() ?? Data["ingatlan_nev"]?.ToString() ?? "MAISON KOLLEKCIÓ · #" + Id;
     public string TierLabel => new Dictionary<string, string> { ["essential"] = "ESSENTIAL", ["signature"] = "SIGNATURE", ["prive"] = "PRIVÉ" }.GetValueOrDefault(Category, "MENTETT KÉRÉS");
     public bool Active => Data["aktiv"]?.ToString() != "0";
-    public string StateLabel => Data["aktiv"] != null ? Active ? "● Aktív" : "○ Inaktív" : Data["allapot"]?.ToString() ?? "Demó";
+    public static string FriendlyState(string state) => state switch { "beerkezett" => "Beérkezett", "egyeztetes" => "Egyeztetés alatt", "jovahagyva" => "Jóváhagyva", "lemondva" => "Lemondva", "uj" => "Új", "feldolgozas" => "Feldolgozás alatt", "lezart" => "Lezárt", _ => state };
+    public string StateLabel => Data["aktiv"] != null ? Active ? "● Aktív" : "○ Inaktív" : FriendlyState(Data["allapot"]?.ToString() ?? "Demó");
     public string PriceLabel => decimal.TryParse((Data["ar"] ?? Data["osszeg"])?.ToString(), out var price) ? price.ToString("N0", CultureInfo.GetCultureInfo("hu-HU")) + " Ft" : "";
     public string ImageUrl => GalleryLinks.FromRow(Data).FirstOrDefault() ?? "";
     public string SearchText => $"{Id} {Name} {Subtitle} {Category} {Data["allapot"]} {Data["targy"]} {Data["uzenet"]}";

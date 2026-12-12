@@ -1,0 +1,53 @@
+const assert=require('node:assert/strict'),crypto=require('node:crypto');
+require('dotenv').config();
+if(!/test$/i.test(process.env.DB_NAME||''))throw Error('Kizárólag külön, test végű tesztadatbázison futtasd.');
+const {app,db:pool}=require('../server');
+let base;let checks=0;let server;const tag=crypto.randomUUID().slice(0,8);const emailA=tag+'-a@example.test',emailB=tag+'-b@example.test';
+const check=(value,label)=>{assert.ok(value,label);console.log('OK '+(++checks)+': '+label)};
+const call=async(url,method='GET',body,cookie)=>{const r=await fetch(base+url,{method,headers:{'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:r.status,json:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]}};
+(async()=>{
+ server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));base='http://127.0.0.1:'+server.address().port;
+ const db=pool.promise();
+ try{
+  for(const email of [emailA,emailB]){const r=await call('/api/regisztracio','POST',{nev:'Integrációs Teszt',email,jelszo:'MaisonTest123!'});assert.equal(r.status,201);}
+  const a=await call('/api/bejelentkezes','POST',{email:emailA,jelszo:'MaisonTest123!'}),b=await call('/api/bejelentkezes','POST',{email:emailB,jelszo:'MaisonTest123!'});check(a.status===200&&b.status===200,'Két külön fiók belép');
+  const date=new Date();date.setUTCDate(date.getUTCDate()+70);const arrival=date.toISOString().slice(0,10),end=new Date(date);end.setUTCDate(end.getUTCDate()+2);
+  const body={csomag_id:1,erkezes:arrival,ejszakak:2,vendegszam:2,vendegek:['ferfi','no'],vendeg_ruhazat:[{ruha_id:1,ekszer_id:1,meret:'L'},{ruha_id:13,ekszer_id:13,meret:'S'}]};
+  let r=await call('/api/arak','POST',body);check(r.status===200,'Vendégenként eltérő ruházat és méret elfogadva');const quote=r.json.data;
+  const [[c]]=await db.query('SELECT (SELECT ar FROM ruhak WHERE id=13)+(SELECT ar FROM ekszerek WHERE id=13) AS extra');check(quote.osszeg===(149000+c.extra)*2,'A második vendég ruhája és ékszere beépül az árba');
+  check((await call('/api/arak','POST',{...body,vendeg_ruhazat:[body.vendeg_ruhazat[0]]})).status===400,'Hibás ruházatdarabszám elutasítva');
+  check((await call('/api/arak','POST',{...body,vendeg_ruhazat:[{...body.vendeg_ruhazat[0],meret:'TILTOTT'},body.vendeg_ruhazat[1]]})).status===400,'Hibás méret elutasítva');
+  const saved=await call('/api/mentett-elmenyek','POST',{nev:'Teszt hétvége',valasztas:body},a.cookie);check(saved.status===201,'Névvel mentett saját összeállítás');
+  check((await call('/api/mentett-elmenyek','DELETE',undefined,b.cookie)).status!==200,'Tulajdonosvédelem');
+  check((await call('/api/mentett-elmenyek/'+saved.json.data.id,'DELETE',undefined,b.cookie)).status===404,'Más mentését nem lehet törölni');
+  check((await call('/api/mentett-elmenyek','GET',undefined,a.cookie)).json.data.some(x=>x.id===saved.json.data.id),'Saját mentés listázható');
+  const uid=a.json.data.id,oid=b.json.data.id;
+  await db.query('DELETE FROM kosar_tetelek WHERE felhasznalo_id IN (?,?)',[uid,oid]);
+  check((await call('/api/kosar','POST',body,a.cookie)).status===201,'Első kosár elmentve');check((await call('/api/kosar','POST',body,b.cookie)).status===201,'Második kosár még foglalás előtt elmentve');
+  const payment={nev:'Teszt Megrendelő',email:'test35@example.test',demo_elfogadva:true,elvart_osszeg:quote.osszeg};
+  const results=await Promise.all([call('/api/penztar/demo','POST',{...payment,kulcs:crypto.randomUUID()},a.cookie),call('/api/penztar/demo','POST',{...payment,kulcs:crypto.randomUUID()},b.cookie)]);
+  check(results.filter(r=>r.status===201).length===1 && results.filter(r=>r.status===409).length===1,'Párhuzamos ütköző pénztárakból pontosan egy rendelés sikerül');
+  const win=results.findIndex(r=>r.status===201),order=results[win].json.data.id,winner=win===0?a:b,loser=win===0?b:a;
+  const availability=await call(`/api/foglaltsag?tipus=stay&id=1&honap=${arrival.slice(0,7)}`);check(availability.json.data.some(x=>x.erkezes===arrival),'A naptár jelzi a foglalt időszakot');
+  check(!JSON.stringify(availability.json).includes('email'),'Nyilvános naptárban nincs ügyféladat');
+  const free=await call(`/api/elerheto?erkezes=${arrival}&ejszakak=2`);check(free.status===200&&!free.json.data.ingatlanok.includes(1)&&!free.json.data.autok.includes(1),'Az időszűrő kizárja a foglalt apartmant és autót');
+  check((await call('/api/arak','POST',body)).status===409,'Foglalt időszakra új ajánlat elutasítva');
+  check((await call('/api/rendelesek/'+order+'/lemondas','POST',{},loser.cookie)).status===404,'Más rendelését nem lehet lemondani');
+  const orders=await call('/api/kovetett-rendelesek','GET',undefined,winner.cookie);check(orders.json.data.find(x=>x.id===order).allapot==='beerkezett','A rendelés beérkezett állapottal követhető');
+  check((await call('/api/rendelesek/'+order+'/lemondas','POST',{},winner.cookie)).status===200,'Saját rendelés lemondható');
+  check((await call('/api/arak','POST',body)).status===200,'Lemondás felszabadítja az időszakot');
+  const released=await call(`/api/elerheto?erkezes=${arrival}&ejszakak=2`);check(released.json.data.ingatlanok.includes(1)&&released.json.data.autok.includes(1),'Az időszűrő lemondás után újra szabadnak jelzi a tételeket');
+  const atDeparture={...body,erkezes:end.toISOString().slice(0,10)};check((await call('/api/arak','POST',atDeparture)).status===200,'A távozás napja új érkezés lehet');
+  const message=await call('/api/kapcsolat','POST',{nev:'Üzenet Teszt',email:'private35@example.test',targy:'Választeszt',uzenet:'Ez egy személyes üzenet a fiókomból.',hozzajarulas:true},a.cookie);check(message.status===201,'Belépett üzenet fiókhoz kapcsolva');
+  await db.query("UPDATE kapcsolat_uzenetek SET valasz='Admin próba válasz',valasz_datum=UTC_TIMESTAMP() WHERE id=?",[message.json.data.id]);
+  const own=await call('/api/uzeneteim','GET',undefined,a.cookie),other=await call('/api/uzeneteim','GET',undefined,b.cookie);check(own.json.data.some(m=>m.id===message.json.data.id&&m.valasz==='Admin próba válasz'),'Adminválasz megjelenik a saját fiókban');check(!other.json.data.some(m=>m.id===message.json.data.id),'Másik fiók nem olvashatja az üzenetet');
+  check((await call('/api/profil','POST',{nev:'Más Név',jelenlegi_jelszo:'hibas',uj_jelszo:'New35Secret!',uj_jelszo_ujra:'New35Secret!'},b.cookie)).status===403,'Jelszócsere hibás jelenlegi jelszóval tiltott');
+  const extraLogin=await call('/api/bejelentkezes','POST',{email:emailB,jelszo:'MaisonTest123!'});
+  check((await call('/api/profil','POST',{nev:'Új Profil',jelenlegi_jelszo:'MaisonTest123!',uj_jelszo:'New35Secret!',uj_jelszo_ujra:'New35Secret!'},b.cookie)).status===200,'Profil és bcrypt-jelszó megváltozik');
+  check((await call('/api/fiok','GET',undefined,extraLogin.cookie)).json.data===null,'Jelszócsere lezárja a többi munkamenetet');
+  check((await call('/api/bejelentkezes','POST',{email:emailB,jelszo:'New35Secret!'})).status===200,'Új jelszóval be lehet lépni');
+  const hash=await require('bcrypt').hash('MaisonTest123!',12);await db.query('UPDATE felhasznalok SET jelszo_hash=? WHERE id=?',[hash,oid]);
+  await db.query('DELETE FROM kapcsolat_uzenetek WHERE id=?',[message.json.data.id]);await db.query('DELETE FROM mentett_elmenyek WHERE id=?',[saved.json.data.id]);await db.query('DELETE FROM demo_rendelesek WHERE id=?',[order]);await db.query('DELETE FROM kosar_tetelek WHERE felhasznalo_id IN (?,?)',[uid,oid]);
+  console.log('MAISON 3.5: '+checks+' új integrációs ellenőrzés sikeres.');
+ }finally{await db.query('DELETE FROM kapcsolat_uzenetek WHERE felhasznalo_id IN (SELECT id FROM felhasznalok WHERE email IN (?,?))',[emailA,emailB]);await db.query('DELETE FROM felhasznalok WHERE email IN (?,?)',[emailA,emailB]);server.close();await pool.promise().end();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

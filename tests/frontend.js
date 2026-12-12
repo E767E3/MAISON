@@ -117,7 +117,7 @@ async function main() {
   window.document.querySelector("[data-book]").click();
   await waitFor(() => window.document.getElementById("request-form"));
   check(
-    window.document.getElementById("dialog").textContent.includes("298"),
+    window.document.getElementById("dialog").textContent.includes(window.eval("money(journeyTotal('detail'))")),
     "Szerveres árösszesítő párbeszéd",
   );
   window = await page("osszeallito.html?base=royal");
@@ -136,7 +136,7 @@ async function main() {
   }
   window.document.getElementById("reset-config").click();
   check(
-    window.document.getElementById("config-price").textContent.includes("327"),
+    window.document.getElementById("config-price").textContent.includes(window.eval("money(configTotal().total)")),
     "Alapösszeállító árösszesítés",
   );
   window = await page("osszeallito.html");

@@ -213,7 +213,38 @@ public partial class MainWindow : Window
     {
         if (row == null) { AddDetail("RÉSZLETEK", "Válassz egy mentett kérést a listából."); return; }
         AddDetail("TÍPUS", table == "kapcsolat-uzenetek" ? "Kapcsolatfelvételi üzenet" : table == "demo-rendelesek" ? "Demó rendelés · nem fizetés és nem foglalás" : "Érdeklődés · nem végleges foglalás");
-        foreach (var (key, label) in new[] { ("nev", "KAPCSOLATTARTÓ"), ("email", "E-MAIL-CÍM"), ("letrehozva", "LÉTREHOZVA"), ("allapot", "ÁLLAPOT"), ("targy", "TÁRGY"), ("erkezes", "ÉRKEZÉS"), ("ejszakak", "ÉJSZAKÁK"), ("osszeg", "ÖSSZEG · FT"), ("uzenet", "ÜZENET") }) AddDetail(label, row[key]?.ToString());
+        foreach (var (key, label) in new[] { ("nev", "KAPCSOLATTARTÓ"), ("email", "E-MAIL-CÍM"), ("letrehozva", "LÉTREHOZVA"), ("allapot", "ÁLLAPOT"), ("targy", "TÁRGY"), ("erkezes", "ÉRKEZÉS"), ("ejszakak", "ÉJSZAKÁK"), ("osszeg", "ÖSSZEG · FT"), ("uzenet", "ÜZENET") }) AddDetail(label, key=="allapot" ? CatalogRecord.FriendlyState(row[key]?.ToString() ?? "") : row[key]?.ToString());
+        if (table == "kapcsolat-uzenetek")
+        {
+            AddDetail("KORÁBBI VÁLASZ", row["valasz"]?.ToString());
+            AddDetail("VÁLASZ DÁTUMA", row["valasz_datum"]?.ToString());
+            var answer = new TextBox { Text = row["valasz"]?.ToString() ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, MaxLength = 4000, Margin = new Thickness(0,0,0,12) };
+            var send = new Button { Content = "Válasz mentése a felhasználó fiókjába", MinHeight = 42, Margin = new Thickness(0,0,0,25) };
+            var messageId = row["id"]!.ToString();
+            send.Click += async (_, _) => await Run(async token => {
+                await api!.CallAsync("api/kezelo/kapcsolat-uzenetek/" + messageId, HttpMethod.Put, new JsonObject { ["valasz"] = answer.Text }, token);
+                await Reload(token, true, int.Parse(messageId));
+                Status.Text = "Válasz mentve. A belépve küldött üzenet válasza a felhasználó fiókjában látható; e-mailt nem küldtünk.";
+            });
+            Editor.Children.Add(answer); Editor.Children.Add(send);
+        }
+        if (table == "demo-rendelesek" && row["allapot"]?.ToString() != "lemondva")
+        {
+            var state = new ComboBox { MinHeight = 38, Margin = new Thickness(0,0,0,12) };
+            foreach (var pair in new[] { ("egyeztetes", "Egyeztetés alatt"), ("jovahagyva", "Jóváhagyva"), ("lemondva", "Lemondva · időpont felszabadítása") })
+                if (row["allapot"]?.ToString() != "jovahagyva" || pair.Item1 == "lemondva") state.Items.Add(new ComboBoxItem { Tag = pair.Item1, Content = pair.Item2 });
+            state.SelectedIndex = 0;
+            var save = new Button { Content = "Rendelési állapot mentése", MinHeight = 42, Margin = new Thickness(0,0,0,25) };
+            var orderId = row["id"]!.ToString();
+            save.Click += async (_, _) => {
+                if (MessageBox.Show(this, "Mented a rendelés új állapotát? Lemondáskor az időszak felszabadul.", "Rendelés állapota", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                await Run(async token => {
+                    await api!.CallAsync("api/kezelo/demo-rendelesek/" + orderId, HttpMethod.Put, new JsonObject { ["allapot"] = ((ComboBoxItem)state.SelectedItem).Tag.ToString() }, token);
+                    await Reload(token, true, int.Parse(orderId));
+                });
+            };
+            Editor.Children.Add(state); Editor.Children.Add(save);
+        }
         var options = ParseJson(row["opciok_json"]);
         if (options != null) AddOptions(options);
         if (ParseJson(row["tetelek_json"]) is JsonArray items)
@@ -230,6 +261,8 @@ public partial class MainWindow : Window
     {
         if (options is not JsonObject) return;
         AddDetail("VENDÉGEK", options["vendegszam"] + " fő");
+        if (options["vendeg_ruhazat"] is JsonArray wardrobe)
+            for (var i = 0; i < wardrobe.Count; i++) AddDetail($"{i + 1}. VENDÉG RUHÁZATA", $"{wardrobe[i]?["ruha_nev"]} · {wardrobe[i]?["meret"]} · {wardrobe[i]?["ekszer_nev"]}");
         var travel = options["utazas"]?.ToString() ?? "nincs";
         AddDetail("ÉRKEZÉS MÓDJA", new Dictionary<string, string> { ["nincs"] = "Önálló érkezés", ["transzfer"] = "Reptéri transzfer", ["repteri_auto"] = "Bérelt autó a repülőtéren" }.GetValueOrDefault(travel, travel));
         AddDetail("JÁRAT / ÉRKEZÉSI IDŐ", options["jarat"]?.ToString());

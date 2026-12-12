@@ -15,7 +15,7 @@ function attachContactRoutes(app,db,{requireAdmin,ok,fail,dbError}) {
       return fail(res,429,'Túl sok üzenetet küldtél. Próbáld újra később.');
     }
     state.count++;attempts.set(key,state);
-    db.query('INSERT INTO kapcsolat_uzenetek (nev,email,targy,uzenet) VALUES (?,?,?,?)',[nev,email,targy,uzenet],(error,result)=>{
+    db.query('INSERT INTO kapcsolat_uzenetek (nev,email,targy,uzenet,felhasznalo_id) VALUES (?,?,?,?,?)',[nev,email,targy,uzenet,req.felhasznalo?.id||null],(error,result)=>{
       if(error)return dbError(res,error);
       ok(res,{id:result.insertId},201);
     });

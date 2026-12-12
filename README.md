@@ -1,10 +1,16 @@
-# MAISON 3.4
+# MAISON 3.5
 
 Magyar iskolai projekt: apartman, autó, ruházat és ékszer egy élménycsomagban. Frontend: HTML/CSS/JavaScript a public mappában. Backend: Node.js, Express, dotenv, mysql2, bcrypt. Admin: külön C# WPF program közvetlen MySql.Data adatkezeléssel.
 
 A pénztár demó: pénzlevonást és valódi kapacitásfoglalást nem indít.
 
-## Újdonságok a 3.4-ben
+## Újdonságok a 3.5-ben
+
+Foglaltsági naptár és dátumos csomagszűrés, tranzakcióval védett helyi demófoglalás, rendeléskövetés és WPF-állapotkezelés, vendégenkénti ruházat/méret/ékszer, mentett saját összeállítások, legfeljebb három csomag összehasonlítása, termékadatlapok, mobilos ársáv, név- és jelszómódosítás, WPF-es adminválaszok a fiókban.
+
+Frissítéshez kövesd a [3.5-ös útmutatót](FRISSITES_3_5.md). Továbbra is egyetlen SQL-import van. A pénztár helyi foglaltságot rögzít; valós fizetés nem történik.
+
+## Korábbi, 3.4-es funkciók
 
 Automatikus SQL-pillanatkép katalógussal és visszaállítható fiókokkal, részletes Rólunk oldal, Kapcsolat űrlap és iskolai térkép. A kapcsolatüzenetek a friss WPF-ben olvashatók. Kövesd a [3.4-es frissítési útmutatót](FRISSITES_3_4.md); saját adatok megőrzéséhez frissítés előtt futtasd az új `npm run db:export` parancsot.
 

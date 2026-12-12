@@ -26,10 +26,26 @@ using(var messageConnection=new MySqlConnection(connectionString)) {
   Check(messages.Any(row=>row?["id"]?.ToString()==messageId.ToString()),"WPF MySql.Data: kapcsolatüzenet olvasható");
   var message=await database.CallAsync("api/kezelo/kapcsolat-uzenetek/"+messageId);
   Check(message?["targy"]?.ToString()=="Kapcsolati próba" && message?["uzenet"]?.ToString().Contains("ékezetes")==true,"Tárgy és teljes üzenet sértetlen");
+  await database.CallAsync("api/kezelo/kapcsolat-uzenetek/"+messageId,HttpMethod.Put,new JsonObject { ["valasz"]="WPF-ből küldött személyes válasz." });
+  message=await database.CallAsync("api/kezelo/kapcsolat-uzenetek/"+messageId);
+  Check(message?["valasz"]?.ToString()=="WPF-ből küldött személyes válasz." && message?["valasz_datum"]!=null,"Adminválasz és dátuma ténylegesen elmentve");
+  await Reject(async()=>await database.CallAsync("api/kezelo/kapcsolat-uzenetek/"+messageId,HttpMethod.Put,new JsonObject { ["valasz"]="" }),"Üres adminválasz elutasítva");
   await Reject(async()=>await database.CallAsync("api/kezelo/kapcsolat-uzenetek/"+messageId,HttpMethod.Delete),"Kapcsolati üzenet törlése tiltott");
  } finally {
   using var deleteMessage=new MySqlCommand("DELETE FROM kapcsolat_uzenetek WHERE id=@id",messageConnection);deleteMessage.Parameters.AddWithValue("@id",messageId);await deleteMessage.ExecuteNonQueryAsync();
  }
+}
+using(var orderConnection=new MySqlConnection(connectionString)) {
+ await orderConnection.OpenAsync();
+ using var insertOrder=new MySqlCommand("INSERT INTO demo_rendelesek(felhasznalo_id,nev,email,osszeg,tetelek_json,keres_kulcs) VALUES(@user,'Állapot Teszt','state35@example.test',12345,'[]',@key)",orderConnection);
+ insertOrder.Parameters.AddWithValue("@user",user!["id"]!.GetValue<int>());insertOrder.Parameters.AddWithValue("@key",Guid.NewGuid().ToString());await insertOrder.ExecuteNonQueryAsync();var orderId=insertOrder.LastInsertedId;
+ try {
+  foreach(var state in new[] {"egyeztetes","jovahagyva","lemondva"}) {
+   await database.CallAsync("api/kezelo/demo-rendelesek/"+orderId,HttpMethod.Put,new JsonObject { ["allapot"]=state });
+   var row=await database.CallAsync("api/kezelo/demo-rendelesek/"+orderId);Check(row?["allapot"]?.ToString()==state,"WPF rendelési állapot: "+state);
+  }
+  await Reject(async()=>await database.CallAsync("api/kezelo/demo-rendelesek/"+orderId,HttpMethod.Put,new JsonObject { ["allapot"]="jovahagyva" }),"Lemondott rendelés nem nyitható újra");
+ } finally {using var deleteOrder=new MySqlCommand("DELETE FROM demo_rendelesek WHERE id=@id",orderConnection);deleteOrder.Parameters.AddWithValue("@id",orderId);await deleteOrder.ExecuteNonQueryAsync();}
 }
 int? created=null;
 var body=new JsonObject { ["nev"]="MySql.Data teszt ' idézőjel",["kategoria"]="signature",["ar"]=12345,["leiras"]="Őrült jó árvíztűrő tükörfúrógép",["kep"]="https://images.example.test/photo.jpg",["kepek"]=new JsonArray("https://images.example.test/photo.jpg","https://images.example.test/second.jpg"),["aktiv"]=1,["nem"]="no" };

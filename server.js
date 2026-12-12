@@ -325,7 +325,7 @@ function calculate(body, callback, connection = db) {
   const finish = (err, data, capacity) => {
     if (err) return callback(err);
     try {
-      callback(null, withOptions(body, data, capacity));
+      require('./services/experience-service').enhanceQuote(body, withOptions(body, data, capacity), connection).then(result => callback(null, result)).catch(error => callback(error));
     } catch (error) {
       callback({ status: error.status || 400, message: error.message });
     }
@@ -975,6 +975,7 @@ assetTables.forEach((tabla) => {
     );
   });
 });
+require('./services/experience-routes')({app,db,calculate,validDates,requireUser,requireAdmin,ok,fail,dbError,passwordHash,passwordCheck});
 const { attachContactRoutes } = require('./services/contact-routes');
 attachContactRoutes(app, db, { requireAdmin, ok, fail, dbError });
 const { startAutoExport } = require('./services/sql-export');

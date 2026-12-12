@@ -60,7 +60,7 @@ function footer() {
     `<div class="footer-top"><div><a class="brand" href="index.html">MAISON<span>CURATED LIVING</span></a><p>Nem csak egy hely. Nem csak egy autó.<br>Egy életérzés, ami hozzád illik.</p></div><div><span class="eyebrow">FEDEZD FEL</span><a href="csomagok.html">Élménycsomagok</a><a href="osszeallito.html">Saját élmény összeállítása</a><a href="kedvencek.html">Kedvenceim</a></div><div><span class="eyebrow">A MAISON VILÁGA</span><a href="rolunk.html">A koncepció</a><a href="rolunk.html#gyik">Gyakori kérdések</a><a href="kapcsolat.html">Kapcsolat és üzenetküldés</a></div><div class="footer-note"><span class="eyebrow">A SAJÁT RITMUSODBAN.</span><p>Megérkezni valahová.<br>És egy kicsit önmagadhoz is.</p></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} MAISON · Helyi adatbázisos projekt</span><span>Illusztratív kínálat. Az érdeklődés adatbázisba kerül, nem foglalás.</span><button class="text-button" data-privacy>Adatkezelés</button></div>`;
 }
 function card(p) {
-  return `<article class="package-card"><div class="card-image"><a href="csomag.html?id=${p.id}"><img src="${p.image}" alt="${p.stay}" loading="lazy"></a><span class="tier-badge">${TIERS[p.tier].name}</span><button class="heart ${favorites.includes(p.id) ? "saved" : ""}" data-favorite="${p.id}" aria-label="${favorites.includes(p.id) ? "Eltávolítás a kedvencekből" : "Mentés a kedvencek közé"}" aria-pressed="${favorites.includes(p.id)}">${icon("heart")}</button></div><div class="card-body"><span class="eyebrow">${p.location} · ${p.guests} FŐRE</span><a href="csomag.html?id=${p.id}"><h3>${p.name}</h3></a><p>${p.stay}</p><div class="card-spec">${icon("car")}<span>${p.car}</span></div><div class="card-spec">${icon("style")}<span>${p.style}</span></div><div class="card-bottom"><div><strong>${money(p.price)}</strong><span> / éj · teljes csomag</span></div><a class="detail-link" href="csomag.html?id=${p.id}">Részletek</a></div></div></article>`;
+  return `<article class="package-card"><div class="card-image"><a href="csomag.html?id=${p.id}"><img src="${p.image}" alt="${p.stay}" loading="lazy"></a><span class="tier-badge">${TIERS[p.tier].name}</span><button class="heart ${favorites.includes(p.id) ? "saved" : ""}" data-favorite="${p.id}" aria-label="${favorites.includes(p.id) ? "Eltávolítás a kedvencekből" : "Mentés a kedvencek közé"}" aria-pressed="${favorites.includes(p.id)}">${icon("heart")}</button></div><div class="card-body"><span class="eyebrow">${p.location} · ${p.guests} FŐRE</span><a href="csomag.html?id=${p.id}"><h3>${p.name}</h3></a><p>${p.stay}</p><div class="card-spec">${icon("car")}<span>${p.car}</span></div><div class="card-spec">${icon("style")}<span>${p.style}</span></div><button class="compare-button" data-compare="${p.id}" type="button">Összehasonlítom</button><div class="card-bottom"><div><strong>${money(p.price)}</strong><span> / éj · teljes csomag</span></div><a class="detail-link" href="csomag.html?id=${p.id}">Részletek</a></div></div></article>`;
 }
 function home() {
   return `<section class="atelier-hero"><div class="atelier-hero-copy"><span class="eyebrow">MAISON · AZ ÉLET SZEBB OLDALA</span><h1>Egy kis luxus.<br><em>Egészen otthon.</em></h1><p>Kivételes terek, ikonikus autók és hozzád illő stílus. Egy gondosan összeállított élmény, amit a saját ritmusodban élhetsz meg.</p><div class="hero-buttons"><a class="btn btn-gold" href="csomagok.html">Felfedezem az élményeket <span aria-hidden="true">↗</span></a><a class="atelier-text-link" href="osszeallito.html">A sajátomra formálom</a></div><div class="atelier-signature"><span class="atelier-monogram" aria-hidden="true">M</span><span>Megérkezni. Kikapcsolni. Önmagadnak lenni.<small>STAY · DRIVE · STYLE</small></span></div></div><div class="atelier-visual"><img class="atelier-main-photo" src="${MEDIA.hero}" alt="Tágas, otthonos apartman természetes fényekkel" fetchpriority="high"><div class="atelier-photo-label"><span>THE MAISON COLLECTION</span><strong>Terek az emlékeidnek.</strong></div><a class="atelier-drive" href="osszeallito.html"><img src="${MEDIA.car}" alt="Sportautó a személyes élményedhez"><span>Az utazás is élmény.<small>Válaszd hozzá a saját stílusod ↗</small></span></a><span class="atelier-seal" aria-hidden="true">CURATED<br><i>by</i> MAISON</span></div></section><div class="atelier-ribbon" aria-label="A MAISON négy világa"><span>Válogatott otthonok</span><i>✧</i><span>Ikonikus autók</span><i>✧</i><span>Személyes stílus</span><i>✧</i><span>Apró részletek, teljes élmény</span></div><section class="search-strip container" aria-label="Csomagkereső"><label>HOVÁ VÁGYSZ?<select id="home-location"><option value="all">Bárhová, ahol jó lenni</option value="BUDAPEST">Budapest</option value="BALATONFÜRED">Balatonfüred</option value="ETYEK">Etyek</option></select></label><label>AZ ÉLMÉNY SZINTJE<select id="home-tier"><option value="all">Találd meg a sajátod</option value="essential">Essential</option><option value="signature">Signature</option><option value="prive">Privé</option></select></label><div class="search-copy">Apartman + autó + stílus<br><span>Egy gondosan válogatott élmény.</span></div><button class="btn btn-gold" id="home-search">Élmények keresése</button></section><section class="intro container"><span class="eyebrow">TÖBB, MINT EGY HÉTVÉGE</span><h2>Az élet jó dolgai.<br><em>Végre egy helyen.</em></h2><p>Egy otthon, amiben szívesen ébredsz. Egy autó, amiért megéri elindulni. Egy megjelenés, amiben önmagad lehetsz. Mi összeválogattuk. Neked csak meg kell élned.</p></section><section class="container selection"><div class="section-head"><div><span class="eyebrow">KURÁLT ÉLMÉNYEK</span><h2>A következő <em>kedvenc emléked.</em></h2></div><a class="underlined" href="csomagok.html">Az összes csomag</a></div><div class="cards">${[
@@ -214,7 +214,7 @@ function configTotal() {
   const base = ["stay", "car", "style", "jewel"].reduce(
     (n, k) => n + CUSTOM[k][config[k]].price,
     0,
-  );
+  ) + (typeof wardrobeDailyExtra === "function" ? wardrobeDailyExtra("custom") : 0);
   return {
     base,
     fee: Math.round(base * 0.1),
@@ -541,6 +541,8 @@ function render() {
     "kedvencek.html": favoritesPage,
     "rolunk.html": about,
     "kapcsolat.html": contactPage,
+    "osszehasonlitas.html": comparePage,
+    "termek.html": productPage,
     "bejelentkezes.html": () => accountPage(false),
     "regisztracio.html": () => accountPage(true),
     "fiok.html": accountHome,
@@ -548,7 +550,7 @@ function render() {
     "penztar.html": checkoutPage,
   };
   $("#main").innerHTML = (views[p] || home)();
-  document.title = `${{ "index.html": "Egy életérzés. A tiéd.", "csomagok.html": "Élménycsomagok", "csomag.html": "A kiválasztott élmény", "osszeallito.html": "Saját élmény", "kedvencek.html": "Kedvenceim", "rolunk.html": "Rólunk", "kapcsolat.html": "Kapcsolat", "bejelentkezes.html": "Bejelentkezés", "regisztracio.html": "Regisztráció", "fiok.html": "Fiókom", "kosar.html": "Kosaram", "penztar.html": "Demó pénztár" }[p] || "Curated living"} — MAISON`;
+  document.title = `${{ "index.html": "Egy életérzés. A tiéd.", "csomagok.html": "Élménycsomagok", "csomag.html": "A kiválasztott élmény", "osszeallito.html": "Saját élmény", "kedvencek.html": "Kedvenceim", "rolunk.html": "Rólunk", "kapcsolat.html": "Kapcsolat", "osszehasonlitas.html": "Összehasonlítás", "termek.html": "Kollekciórészletek", "bejelentkezes.html": "Bejelentkezés", "regisztracio.html": "Regisztráció", "fiok.html": "Fiókom", "kosar.html": "Kosaram", "penztar.html": "Demó pénztár" }[p] || "Curated living"} — MAISON`;
   const places = [...new Set(PACKAGES.map((item) => item.location))].sort();
   for (const id of ["home-location", "location-filter"]) {
     const el = document.getElementById(id);
@@ -567,6 +569,7 @@ function render() {
   if (p === "osszeallito.html") updateConfig();
   if (["csomag.html", "osszeallito.html"].includes(p))
     initializeBookingFields(p === "csomag.html" ? "detail" : "custom");
+  if (typeof initJourney === "function") initJourney();
 }
 document.addEventListener("DOMContentLoaded", initApp);
 function accountHome() {
@@ -581,6 +584,6 @@ function accountHome() {
     (currentUser.szerep === "admin"
       ? '<a class="btn btn-outline" href="/api/admin/letoltes">WPF adminprogram letöltése · Windows</a>'
       : "") +
-    '<button class="btn btn-outline" id="logout-button">Kijelentkezés</button></div></section><section class="container selection"><h2>A mentett <em>érdeklődéseid.</em></h2><p>Csak a bejelentkezve mentett érdeklődések kapcsolódnak a fiókodhoz. Egyik sem jelent végleges foglalást.</p><div id="my-requests"><p>Betöltés…</p></div></section><section class="container selection"><h2>A demó <em>rendeléseid.</em></h2><p>Ezekhez nem tartozik fizetés vagy lefoglalt kapacitás.</p><div id="my-orders"></div></section>'
+    '<button class="btn btn-outline" id="logout-button">Kijelentkezés</button></div></section><section class="container selection"><h2>A mentett <em>érdeklődéseid.</em></h2><p>Csak a bejelentkezve mentett érdeklődések kapcsolódnak a fiókodhoz. Egyik sem jelent végleges foglalást.</p><div id="my-requests"><p>Betöltés…</p></div></section><section class="container selection"><h2>A követett <em>rendeléseid.</em></h2><p>A rendelések a helyi bemutatórendszer foglaltsági naptárába kerülnek. Valódi fizetés nem történik.</p><div id="my-orders"></div></section>'
   );
 }

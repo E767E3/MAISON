@@ -289,6 +289,39 @@ CREATE TABLE IF NOT EXISTS kapcsolat_uzenetek (
  INDEX ix_kapcsolat_datum (letrehozva)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- MAISON 3.5: rendelések, foglaltság, személyes összeállítások és válaszok.
+SET @ddl=IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='demo_rendelesek' AND column_name='allapot')=0,"ALTER TABLE demo_rendelesek ADD COLUMN allapot ENUM('beerkezett','egyeztetes','jovahagyva','lemondva') NOT NULL DEFAULT 'beerkezett'",'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @ddl=IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='kapcsolat_uzenetek' AND column_name='felhasznalo_id')=0,"ALTER TABLE kapcsolat_uzenetek ADD COLUMN felhasznalo_id INT NULL",'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @ddl=IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='kapcsolat_uzenetek' AND column_name='valasz')=0,"ALTER TABLE kapcsolat_uzenetek ADD COLUMN valasz TEXT NULL",'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @ddl=IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='kapcsolat_uzenetek' AND column_name='valasz_datum')=0,"ALTER TABLE kapcsolat_uzenetek ADD COLUMN valasz_datum DATETIME NULL",'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+CREATE TABLE IF NOT EXISTS foglalasi_tetelek (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ rendeles_id INT NOT NULL,
+ ingatlan_id INT NOT NULL,
+ auto_id INT NOT NULL,
+ erkezes DATE NOT NULL,
+ tavozas DATE NOT NULL,
+ FOREIGN KEY (rendeles_id) REFERENCES demo_rendelesek(id) ON DELETE CASCADE,
+ FOREIGN KEY (ingatlan_id) REFERENCES ingatlanok(id),
+ FOREIGN KEY (auto_id) REFERENCES autok(id),
+ CHECK (tavozas>erkezes),
+ INDEX ix_fogl_ingatlan (ingatlan_id,erkezes,tavozas),
+ INDEX ix_fogl_auto (auto_id,erkezes,tavozas)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS mentett_elmenyek (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ felhasznalo_id INT NOT NULL,
+ nev VARCHAR(80) NOT NULL,
+ valasztas_json LONGTEXT NOT NULL CHECK(JSON_VALID(valasztas_json)),
+ letrehozva TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (felhasznalo_id) REFERENCES felhasznalok(id) ON DELETE CASCADE,
+ INDEX ix_mentett_user (felhasznalo_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET @maison_saved_sql_mode=@@SESSION.sql_mode;
 SET SESSION sql_mode=REPLACE(@@SESSION.sql_mode,'NO_BACKSLASH_ESCAPES','');
 START TRANSACTION;
@@ -381,7 +414,5 @@ INSERT INTO `csomagok` (`id`,`slug`,`nev`,`kategoria`,`ingatlan_id`,`auto_id`,`r
 INSERT INTO `csomagok` (`id`,`slug`,`nev`,`kategoria`,`ingatlan_id`,`auto_id`,`ruha_id`,`ekszer_id`,`ar`,`cimke`,`leiras`,`aktiv`) VALUES (12,'royal','The Royal Retreat','prive',12,12,12,12,803000,'Könnyed hétvége','Csendes domboldali rezidencia különleges alkalmakra. A csomag része: Lamborghini Huracán, Blue Summer Dress és Pearl Evening. Minden ár szemléltető, a fotók illusztrációk.',1) ON DUPLICATE KEY UPDATE `slug`=VALUES(`slug`),`nev`=VALUES(`nev`),`kategoria`=VALUES(`kategoria`),`ingatlan_id`=VALUES(`ingatlan_id`),`auto_id`=VALUES(`auto_id`),`ruha_id`=VALUES(`ruha_id`),`ekszer_id`=VALUES(`ekszer_id`),`ar`=VALUES(`ar`),`cimke`=VALUES(`cimke`),`leiras`=VALUES(`leiras`),`aktiv`=VALUES(`aktiv`);
 
 -- FIÓKOK: csak tesztfiókokkal tedd nyilvános tárolóba.
-INSERT INTO `felhasznalok` (`nev`,`email`,`jelszo_hash`,`szerep`) VALUES ('admin','admin@gmail.com','$2b$12$MY7zTVNTFoleoa4yNj8mke02PraeBLsYa8yvyJ5XsxNNjSj9.ggMS','ugyfel') ON DUPLICATE KEY UPDATE `nev`=VALUES(`nev`),`jelszo_hash`=VALUES(`jelszo_hash`),`szerep`=VALUES(`szerep`);
-INSERT INTO `felhasznalok` (`nev`,`email`,`jelszo_hash`,`szerep`) VALUES ('Sziszojev Alex','sziszojevalex@gmail.com','$2b$12$5lfeoQPJLdGoEumyso59oePX5v.cIKgJB5SRjf49WjM9MdXAFnCSW','admin') ON DUPLICATE KEY UPDATE `nev`=VALUES(`nev`),`jelszo_hash`=VALUES(`jelszo_hash`),`szerep`=VALUES(`szerep`);
 COMMIT;
 SET SESSION sql_mode=@maison_saved_sql_mode;

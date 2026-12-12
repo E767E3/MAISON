@@ -40,17 +40,18 @@ function selectedTravelFee(prefix) {
 function selectedOptions(prefix) {
   return {
     vendegszam: Number(document.getElementById(prefix + "-guests").value),
-    vendegek: [...document.querySelectorAll(`#${prefix}-people select`)].map(
+    vendegek: [...document.querySelectorAll(`#${prefix}-people [data-guest-gender]`)].map(
       (el) => el.value,
     ),
     utazas: document.getElementById(prefix + "-travel").value,
     jarat: document.getElementById(prefix + "-flight").value,
     tavozas: document.getElementById(prefix + "-departure").value,
+    vendeg_ruhazat: typeof selectedWardrobes === "function" ? selectedWardrobes(prefix) : undefined,
   };
 }
 function renderPeople(prefix) {
   const host = document.getElementById(prefix + "-people");
-  const old = [...host.querySelectorAll("select")].map((el) => el.value);
+  const old = [...host.querySelectorAll("[data-guest-gender]")].map((el) => el.value);
   const input = document.getElementById(prefix + "-guests");
   const count = Math.min(
     Number(input.max),
@@ -71,6 +72,7 @@ function renderPeople(prefix) {
         )
         .join("")}</select></label>`,
   ).join("");
+  if (typeof renderWardrobes === "function") renderWardrobes(prefix);
 }
 function initializeBookingFields(prefix) {
   if (!document.getElementById(prefix + "-guests")) return;
@@ -96,7 +98,7 @@ function validateBookingFields(prefix) {
     prefix + "-flight",
   ];
   return fields.every((id) => document.getElementById(id).reportValidity()) &&
-    [...document.querySelectorAll(`#${prefix}-people select`)].every(el => el.reportValidity());
+    [...document.querySelectorAll(`#${prefix}-people [data-guest-gender]`)].every(el => el.reportValidity());
 }
 function refreshBookingPrice(prefix) {
   if (prefix === "custom") updateConfig();
@@ -219,7 +221,7 @@ function cartPage() {
   return `<section class="container page-heading"><span class="eyebrow">AMIT MAGADNAK VÁLASZTOTTÁL</span><h1>A következő<br><em>jó emléked.</em></h1><p>A csomagok bérlésre szólnak. Nézd át az időpontokat és a személyes részleteket.</p></section><section class="container commerce-layout"><div id="cart-content" aria-live="polite">Betöltés…</div><aside class="booking-panel"><span class="eyebrow">A TELJES VÁLOGATÁSOD</span><h2>Az élmény <em>ára.</em></h2><div id="cart-summary"></div><p class="fine-print">A demó pénztárban nem történik pénzlevonás vagy valódi foglalás.</p><a class="underlined" href="csomagok.html">Tovább válogatok</a></aside></section>`;
 }
 function checkoutPage() {
-  return `<section class="container page-heading"><span class="eyebrow">EGY UTOLSÓ PILLANTÁS</span><h1>Minden részlet<br><em>a helyén.</em></h1><p>Demó pénztár · bankkártyaadat és pénzlevonás nélkül.</p></section><section class="container commerce-layout"><div><div id="cart-content" aria-live="polite">Betöltés…</div><form id="checkout-form" class="checkout-form" hidden><h2>Kapcsolattartó <em>adatai.</em></h2><label>Teljes név<input name="nev" minlength="2" maxlength="80" autocomplete="name" required></label><label>E-mail-cím<input name="email" type="email" maxlength="150" autocomplete="email" required></label><div class="demo-payment"><strong>Demó fizetés</strong><p>A fizetési folyamat bemutatása. Nincs bankkártyamező és nincs fizetési szolgáltató.</p></div><label class="checkbox"><input name="consent" type="checkbox" required><span>Tudomásul veszem, hogy csak demó rendelést mentek. Valódi foglalás és fizetés nem történik.</span></label><div id="checkout-status" aria-live="polite"></div><button class="btn btn-gold" type="submit">Demó rendelés mentése · nincs fizetés</button></form></div><aside class="booking-panel"><h2>Az élmény <em>ára.</em></h2><div id="cart-summary"></div><a class="underlined" href="kosar.html">Vissza a kosárhoz</a></aside></section>`;
+  return `<section class="container page-heading"><span class="eyebrow">EGY UTOLSÓ PILLANTÁS</span><h1>Minden részlet<br><em>a helyén.</em></h1><p>Demó pénztár · bankkártyaadat és pénzlevonás nélkül.</p></section><section class="container commerce-layout"><div><div id="cart-content" aria-live="polite">Betöltés…</div><form id="checkout-form" class="checkout-form" hidden><h2>Kapcsolattartó <em>adatai.</em></h2><label>Teljes név<input name="nev" minlength="2" maxlength="80" autocomplete="name" required></label><label>E-mail-cím<input name="email" type="email" maxlength="150" autocomplete="email" required></label><div class="demo-payment"><strong>Demó fizetés</strong><p>A fizetési folyamat bemutatása. Nincs bankkártyamező és nincs fizetési szolgáltató.</p></div><label class="checkbox"><input name="consent" type="checkbox" required><span>Tudomásul veszem, hogy csak demó rendelést mentek. A helyi demónaptárban lefoglalom a kiválasztott időszakot. Valódi fizetés nem történik.</span></label><div id="checkout-status" aria-live="polite"></div><button class="btn btn-gold" type="submit">Demó rendelés mentése · nincs fizetés</button></form></div><aside class="booking-panel"><h2>Az élmény <em>ára.</em></h2><div id="cart-summary"></div><a class="underlined" href="kosar.html">Vissza a kosárhoz</a></aside></section>`;
 }
 let checkoutTotal = 0;
 let checkoutKey = null;
@@ -266,7 +268,7 @@ async function loadCart() {
       const a = item.ajanlat;
       if (!a)
         return `<article class="cart-card"><h3>Ez az összeállítás felülvizsgálatra vár.</h3><p role="alert">${escapeHtml(item.hiba)}</p><button class="btn btn-outline" data-remove-cart="${item.id}">Eltávolítom</button></article>`;
-      return `<article class="cart-card">${a.kep ? `<img class="cart-cover" src="${imageUrl(a.kep)}" alt="${escapeHtml(a.nev)}" loading="lazy">` : ""}<span class="eyebrow">${a.csomag_id ? "VÁLOGATOTT CSOMAG" : "SAJÁT ÉLMÉNY"}</span><h2>${escapeHtml(a.nev)}</h2><p>${a.tetelek.map(escapeHtml).join(" · ")}</p><dl class="booking-facts"><div><dt>Időpont</dt><dd>${escapeHtml(a.erkezes)} – ${escapeHtml(a.tavozas)} · ${a.ejszakak} éj</dd></div><div><dt>Vendégek</dt><dd>${a.opciok.vendegszam} fő</dd></div><div><dt>Vendégadatok</dt><dd>${a.opciok.vendegek.map((value, i) => `${i + 1}. vendég: ${{ nem_adom_meg: "Nincs megadva", no: "Nő", ferfi: "Férfi", egyeb: "Egyéb" }[value]}`).join(" · ")}</dd></div><div><dt>Érkezés</dt><dd>${escapeHtml(travelLabel(a.opciok.utazas))}${a.opciok.jarat ? " · " + escapeHtml(a.opciok.jarat) : ""}</dd></div></dl><div class="price-line"><span>Csomag · ${a.ejszakak} éj</span><span>${money(a.osszeg - a.utazas_dij)}</span></div><div class="price-line"><span>Egyszeri utazási díj</span><span>${money(a.utazas_dij)}</span></div><div class="cart-card-bottom"><strong>${money(a.osszeg)}</strong><button class="text-button" data-remove-cart="${item.id}">Eltávolítom</button></div><a class="underlined" href="${a.csomag_id ? "csomag.html?id=" + encodeURIComponent(PACKAGES.find((p) => p.dbId === a.csomag_id)?.id || "") : "osszeallito.html"}">Új időponttal vagy igényekkel állítom össze</a></article>`;
+      return `<article class="cart-card">${a.kep ? `<img class="cart-cover" src="${imageUrl(a.kep)}" alt="${escapeHtml(a.nev)}" loading="lazy">` : ""}<span class="eyebrow">${a.csomag_id ? "VÁLOGATOTT CSOMAG" : "SAJÁT ÉLMÉNY"}</span><h2>${escapeHtml(a.nev)}</h2><p>${a.tetelek.map(escapeHtml).join(" · ")}</p>${wardrobeSummary(a.opciok)}<dl class="booking-facts"><div><dt>Időpont</dt><dd>${escapeHtml(a.erkezes)} – ${escapeHtml(a.tavozas)} · ${a.ejszakak} éj</dd></div><div><dt>Vendégek</dt><dd>${a.opciok.vendegszam} fő</dd></div><div><dt>Vendégadatok</dt><dd>${a.opciok.vendegek.map((value, i) => `${i + 1}. vendég: ${{ nem_adom_meg: "Nincs megadva", no: "Nő", ferfi: "Férfi", egyeb: "Egyéb" }[value]}`).join(" · ")}</dd></div><div><dt>Érkezés</dt><dd>${escapeHtml(travelLabel(a.opciok.utazas))}${a.opciok.jarat ? " · " + escapeHtml(a.opciok.jarat) : ""}</dd></div></dl><div class="price-line"><span>Csomag · ${a.ejszakak} éj</span><span>${money(a.osszeg - a.utazas_dij)}</span></div><div class="price-line"><span>Egyszeri utazási díj</span><span>${money(a.utazas_dij)}</span></div><div class="cart-card-bottom"><strong>${money(a.osszeg)}</strong><button class="text-button" data-remove-cart="${item.id}">Eltávolítom</button></div><a class="underlined" href="${a.csomag_id ? "csomag.html?id=" + encodeURIComponent(PACKAGES.find((p) => p.dbId === a.csomag_id)?.id || "") : "osszeallito.html"}">Új időponttal vagy igényekkel állítom össze</a></article>`;
     })
     .join("");
   summary.innerHTML = `<p>${data.tetelek.length} összeállítás</p><div class="price-line total"><span>Összesen</span><strong>${money(data.osszeg)}</strong></div>`;
@@ -313,23 +315,7 @@ document.addEventListener("submit", async (event) => {
     return;
   }
   document.getElementById("main").innerHTML =
-    `<section class="container empty checkout-success"><span class="eyebrow">DEMÓ RENDELÉS · #${result.json.data.id}</span><h1>Az élményed<br><em>összeállt.</em></h1><p>A demó rendelésedet elmentettük.</p><p><strong>Fizetés és valódi foglalás nem történt.</strong></p><p>${money(result.json.data.osszeg)}</p><a class="btn btn-gold" href="fiok.html">Megnézem a fiókomban</a><a class="btn btn-outline" href="csomagok.html">Új élményt keresek</a></section>`;
+    `<section class="container empty checkout-success"><span class="eyebrow">DEMÓ RENDELÉS · #${result.json.data.id}</span><h1>Az élményed<br><em>összeállt.</em></h1><p>A demó rendelésedet és az időpontot elmentettük a helyi naptárba.</p><p><strong>Fizetés és valódi foglalás nem történt.</strong></p><p>${money(result.json.data.osszeg)}</p><a class="btn btn-gold" href="fiok.html">Megnézem a fiókomban</a><a class="btn btn-outline" href="csomagok.html">Új élményt keresek</a></section>`;
   await refreshCartBadge();
 });
-async function loadMyOrders() {
-  const host = document.getElementById("my-orders");
-  if (!currentUser || !host) return;
-  const result = await apiCall("/api/rendelesek");
-  if (!result.ok) {
-    host.textContent = result.json.error;
-    return;
-  }
-  host.innerHTML = result.json.data.length
-    ? result.json.data
-        .map(
-          (row) =>
-            `<article class="request-record"><span class="eyebrow">DEMÓ RENDELÉS #${row.id}</span><h3>${money(row.osszeg)}</h3><p>${escapeHtml(row.letrehozva)} · nincs fizetés</p>${row.tetelek.map((a) => `<p>${escapeHtml(a.nev)} · ${escapeHtml(a.erkezes)} – ${escapeHtml(a.tavozas)} · ${a.opciok.vendegszam} fő · ${escapeHtml(travelLabel(a.opciok.utazas))}</p>`).join("")}</article>`,
-        )
-        .join("")
-    : "<p>Még nincs demó rendelésed.</p>";
-}
+async function loadMyOrders() { return loadTrackedOrders(); }

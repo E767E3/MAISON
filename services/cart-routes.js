@@ -228,6 +228,7 @@ module.exports = ({
           "DELETE FROM kosar_tetelek WHERE felhasznalo_id=?",
           [req.felhasznalo.id],
         );
+        await require('./experience-service').reserveOrder(connection, result.insertId, data.tetelek.map(item => item.ajanlat));
         await promiseConnection.commit();
         ok(res, { id: result.insertId, osszeg: data.osszeg, demo: true }, 201);
       } catch (err) {
@@ -259,7 +260,7 @@ module.exports = ({
         res,
         await query(
           db,
-          "SELECT id,nev,email,osszeg,tetelek_json,letrehozva FROM demo_rendelesek ORDER BY id DESC LIMIT 200",
+          "SELECT id,nev,email,osszeg,tetelek_json,allapot,letrehozva FROM demo_rendelesek ORDER BY id DESC LIMIT 200",
         ),
       ),
     ),

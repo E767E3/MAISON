@@ -117,7 +117,27 @@ public sealed class DatabaseClient : IDisposable
                 transaction.Commit();
                 return id > 0 ? rows.FirstOrDefault()?.DeepClone() : rows;
             }
-            if (table is "erdeklodesek" or "demo_rendelesek" or "kapcsolat_uzenetek") throw new InvalidOperationException("A mentett kérések csak olvashatók.");
+            if (verb == "PUT" && id > 0 && table == "kapcsolat_uzenetek")
+            {
+                var answer = body?["valasz"]?.ToString().Trim() ?? "";
+                if (body?.Count != 1 || answer.Length < 2 || answer.Length > 4000) throw new InvalidOperationException("A válasz 2–4000 karakter legyen.");
+                var exists = await Query(connection, transaction, "SELECT id FROM kapcsolat_uzenetek WHERE id=@p0 FOR UPDATE", token, id);
+                if (exists.Count != 1) throw new InvalidOperationException("Az üzenet már nem található.");
+                await Execute(connection, transaction, "UPDATE kapcsolat_uzenetek SET valasz=@p0,valasz_datum=UTC_TIMESTAMP() WHERE id=@p1", token, answer, id);
+                transaction.Commit(); return new JsonObject { ["id"] = id };
+            }
+            if (verb == "PUT" && id > 0 && table == "demo_rendelesek")
+            {
+                var state = body?["allapot"]?.ToString() ?? "";
+                if (body?.Count != 1 || !new[] { "egyeztetes", "jovahagyva", "lemondva" }.Contains(state)) throw new InvalidOperationException("Érvénytelen rendelési állapot.");
+                var existing = await Query(connection, transaction, "SELECT allapot FROM demo_rendelesek WHERE id=@p0 FOR UPDATE", token, id);
+                if (existing.Count != 1) throw new InvalidOperationException("A rendelés már nem található.");
+                var current = existing[0]!["allapot"]!.ToString();
+                if (current == "lemondva" || (current == "jovahagyva" && state != "lemondva")) throw new InvalidOperationException("Ez az állapotváltás nem engedélyezett.");
+                await Execute(connection, transaction, "UPDATE demo_rendelesek SET allapot=@p0 WHERE id=@p1", token, state, id);
+                transaction.Commit(); return new JsonObject { ["id"] = id };
+            }
+            if (table is "erdeklodesek" or "demo_rendelesek" or "kapcsolat_uzenetek") throw new InvalidOperationException("Ez a művelet a mentett kéréseknél nem engedélyezett.");
             if (verb == "DELETE" && id > 0)
             {
                 await Execute(connection, transaction, "DELETE FROM `" + table + "` WHERE id=@p0", token, id);
